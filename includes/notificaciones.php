@@ -23,6 +23,8 @@
 require_once __DIR__ . '/functions.php';
 
 const NOTIF_DIAS = 60;   // ventana de historial
+/** Tipos muy frecuentes: se ven en /notificaciones, pero no suman al contador ni salen en la campana. */
+const NOTIF_SOLO_PAGINA = ['portal'];
 
 function asegurar_notificaciones(): void
 {
@@ -65,7 +67,7 @@ function notif_tipos(): array
  * Eventos recientes, del más nuevo al más viejo.
  * @return array<int, array{tipo:string, titulo:string, detalle:string, fecha:string, url:string}>
  */
-function notif_eventos(int $limite = 40, ?string $tipo = null, ?string $desde = null): array
+function notif_eventos(int $limite = 40, ?string $tipo = null, ?string $desde = null, bool $campana = false): array
 {
     $tid = tenant_id();
     $u = current_user() ?? [];
@@ -253,6 +255,7 @@ function notif_eventos(int $limite = 40, ?string $tipo = null, ?string $desde = 
 
     foreach ($fuentes as $k => $fn) {
         if ($tipo && $tipo !== $k) continue;
+        if ($campana && in_array($k, NOTIF_SOLO_PAGINA, true)) continue;
         try {
             foreach ($fn() as [$f, $tit, $det, $url]) {
                 if ($f && $f >= $desde && $f <= date('Y-m-d H:i:s')) $out[] = ['tipo' => $k, 'titulo' => $tit, 'detalle' => (string) $det, 'fecha' => (string) $f, 'url' => $url];
@@ -292,7 +295,7 @@ function notif_no_leidas(bool $fresco = false): int
     $k = 'notif_n_' . tenant_id();
     $c = $_SESSION[$k] ?? null;
     if (!$fresco && $c && $c['t'] > time() - 60) return (int) $c['n'];
-    $n = count(notif_eventos(99, null, notif_visto_en()));
+    $n = count(notif_eventos(99, null, notif_visto_en(), true));
     $_SESSION[$k] = ['n' => $n, 't' => time()];
     return $n;
 }

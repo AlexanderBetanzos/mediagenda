@@ -19,7 +19,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 $visto = notif_visto_en();
 $tipos = notif_tipos();
 $items = [];
-foreach (notif_eventos(8) as $ev) {
+foreach (notif_eventos(8, null, null, true) as $ev) {
     [, $ic, $col] = $tipos[$ev['tipo']];
     $items[] = ['tipo' => $ev['tipo'], 'titulo' => $ev['titulo'], 'detalle' => $ev['detalle'], 'hace' => notif_hace($ev['fecha']),
                 'url' => $ev['url'], 'nueva' => $ev['fecha'] > $visto, 'icono' => $ic, 'color' => $col];
