@@ -13,7 +13,7 @@ $cap = function (string $archivo, string $pie): string {
 $wa = 'https://wa.me/' . SOPORTE_WHATSAPP . '?text=' . rawurlencode('Hola, tengo un consultorio dental y quiero ver el demo de MediAgenda.');
 $dias = trial_dias_oferta();
 ?>
-<p class="ca-lead">Esta guía te lleva de la mano, clic por clic, desde que abres la página hasta que tienes tu consultorio dental funcionando: crear tu cuenta gratis, entrar, recuperar tu contraseña y qué probar primero. Toma unos <b>3 minutos</b> crear la cuenta.</p>
+<p class="ca-lead">Esta guía te lleva de la mano, clic por clic: ver el recorrido sin registrarte, crear tu cuenta gratis, entrar, recuperar tu contraseña y qué probar primero. Toma unos <b>3 minutos</b> crear la cuenta.</p>
 
 <div class="ca-nota"><div class="ca-nota-t"><i class="bi bi-gift"></i> La prueba en corto</div>
 <ul class="mb-0">
@@ -22,13 +22,18 @@ $dias = trial_dias_oferta();
     <li>Al terminar la prueba eliges tu plan y pagas; <b>todo lo que capturaste se queda</b>.</li>
 </ul></div>
 
+<h2 id="dos-formas">Dos formas de conocerlo</h2>
+<div class="paso"><span class="n">A</span><div><b>Ver el recorrido, sin registrarte.</b> Abre <a href="<?= $sitio ?>/demo-dental" target="_blank" rel="noopener"><?= $sitio ?>/demo-dental</a>: en 10 pasos ves un día en un consultorio dental (agenda, recordatorios, ficha, historia clínica, carta dental, presupuesto, periodontograma, evolución, abonos y tu página). Avanza solo; también puedes tocar cada paso o usar las flechas. No pide correo ni contraseña.</div></div>
+<div class="paso"><span class="n">B</span><div><b>Probarlo con tus pacientes.</b> Crea tu cuenta gratis siguiendo los pasos de abajo y úsalo <?= $dias ?> días con acceso completo.</div></div>
+<?= $cap('recorrido-dental.webp', 'El recorrido visual: un día en un consultorio dental, con pantallas de ejemplo y sin registro.') ?>
+
 <h2 id="enlaces">Enlaces que vas a usar</h2>
 <table class="table">
+    <tr><td><b>Recorrido visual (sin registro)</b></td><td><a href="<?= $sitio ?>/demo-dental" target="_blank" rel="noopener"><?= $sitio ?>/demo-dental</a></td></tr>
     <tr><td><b>Página para dentistas</b></td><td><a href="<?= $sitio ?>/dentistas" target="_blank" rel="noopener"><?= $sitio ?>/dentistas</a></td></tr>
     <tr><td><b>Crear cuenta (ya con interfaz dental)</b></td><td><a href="<?= $sitio ?>/auth/registro?giro=dental" target="_blank" rel="noopener"><?= $sitio ?>/auth/registro?giro=dental</a></td></tr>
     <tr><td><b>Iniciar sesión</b></td><td><a href="<?= $sitio ?>/auth/login" target="_blank" rel="noopener"><?= $sitio ?>/auth/login</a></td></tr>
     <tr><td><b>Olvidé mi contraseña</b></td><td><a href="<?= $sitio ?>/auth/recuperar" target="_blank" rel="noopener"><?= $sitio ?>/auth/recuperar</a></td></tr>
-    <tr><td><b>Clínica dental de ejemplo (página pública)</b></td><td><a href="<?= $sitio ?>/c/demo-dental" target="_blank" rel="noopener"><?= $sitio ?>/c/demo-dental</a></td></tr>
     <tr><td><b>Planes y precios</b></td><td><a href="<?= BASE_URL ?>/ayuda/planes"><?= $sitio ?>/ayuda/planes</a></td></tr>
     <tr><td><b>Ayuda por WhatsApp</b></td><td><a href="<?= e($wa) ?>" target="_blank" rel="noopener">Escríbenos por WhatsApp</a></td></tr>
 </table>
@@ -94,7 +99,7 @@ $dias = trial_dias_oferta();
 <?= $cap('agenda-dental.webp', 'La agenda del día con limpiezas, ajustes de ortodoncia y valoraciones.') ?>
 
 <h2 id="demo">¿Quieres verlo con datos de ejemplo primero?</h2>
-<p>Tenemos una <b>clínica dental de demostración</b> con pacientes, odontogramas, periodontograma, presupuestos con abonos y agenda ya llenos (todos los datos son ficticios). Puedes ver su página pública en <a href="<?= $sitio ?>/c/demo-dental" target="_blank" rel="noopener"><?= $sitio ?>/c/demo-dental</a>.</p>
+<p>Abre el <b>recorrido visual</b> en <a href="<?= $sitio ?>/demo-dental" target="_blank" rel="noopener"><?= $sitio ?>/demo-dental</a>: no pide registro ni contraseña y te muestra, con pantallas de ejemplo y datos ficticios, todo lo que hace el sistema en un consultorio dental.</p>
 <p>Si quieres que te la mostremos por dentro en una videollamada de 20 minutos, <a href="<?= e($wa) ?>" target="_blank" rel="noopener">escríbenos por WhatsApp</a> y te damos un horario.</p>
 
 <h2 id="despues">Cuando termina la prueba</h2>

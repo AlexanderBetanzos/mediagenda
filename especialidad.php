@@ -81,6 +81,7 @@ $desde = '$' . number_format(min(array_column(planes_mp(), 'precio')), 0);
                 <p class="es-sub mb-4"><?= e($E['sub']) ?></p>
                 <div class="d-flex flex-wrap gap-2 mb-4">
                     <a href="<?= e($registro) ?>" class="es-btn es-fill"><i class="bi bi-rocket-takeoff"></i> Prueba gratis <?= trial_dias_oferta() ?> días</a>
+                    <?php if ($slug === 'dentistas'): ?><a href="<?= BASE_URL ?>/demo-dental" class="es-btn es-ghost"><i class="bi bi-play-circle-fill"></i> Ver recorrido</a><?php endif; ?>
                     <a href="<?= e($wa) ?>" target="_blank" rel="noopener" class="es-btn es-ghost"><i class="bi bi-whatsapp"></i> Pregúntanos</a>
                 </div>
                 <div class="es-trust">
