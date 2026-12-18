@@ -226,7 +226,7 @@ h1 em{font-style:normal;color:var(--b)}
                 </div>
                 <div class="main">
                 <?php if ($k === 'agenda'): ?>
-                    <div class="h"><i class="bi bi-calendar-week"></i> Agenda de hoy <span class="chip c-g ms">10 citas</span></div>
+                    <div class="h"><i class="bi bi-calendar-week"></i> Agenda de hoy <span class="chip c-g ms">7 citas</span></div>
                     <table class="tbl">
                         <tr><th>Hora</th><th>Paciente</th><th class="hm">Motivo</th><th class="hm">Odontólogo</th><th>Estado</th></tr>
                         <?php foreach ([['09:00', 'Ana Torres Vega', 'Resina en molar', 'Dra. Salinas', 'En consulta', 'c-t'], ['09:30', 'Juan Pérez Soto', 'Dolor de muela', 'Dra. Salinas', 'En sala', 'c-a'],
