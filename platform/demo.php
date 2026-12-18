@@ -75,18 +75,18 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             if ($chk->fetchColumn()) throw new RuntimeException('Ese correo ya tiene una cuenta. Usa otro (por ejemplo demo@mediagenda.com.mx).');
             $pdo = db();
             $pdo->prepare("INSERT INTO consultorios (nombre, slug, email, telefono, plan, estado, trial_inicio, trial_fin) VALUES (?,?,?,?, 'clinica', 'activa', CURDATE(), DATE_ADD(CURDATE(), INTERVAL 10 YEAR))")
-                ->execute(['Clínica Demo MediAgenda', DEMO_SLUG, $email, '951 000 0000']);
+                ->execute(['Clínica Demo MediOS', DEMO_SLUG, $email, '951 000 0000']);
             $cid = (int) $pdo->lastInsertId();
             $resumen = demo_en_tenant($cid, function () use ($cid, $email, $pass, $pdo) {
                 $ok = [];
                 asegurar_esquema_medicos();   // médicos sin acceso (email y contraseña NULL)
                 $pdo->prepare("INSERT INTO usuarios (consultorio_id, nombre, email, password_hash, rol, telefono, activo) VALUES (?,?,?,?, 'admin', ?, 1)")
                     ->execute([$cid, 'Administración Demo', $email, password_hash($pass, PASSWORD_DEFAULT), '5500000000']);
-                guardar_cfg(['marca_nombre' => 'Clínica Demo MediAgenda', 'marca_lema' => 'Medicina familiar · datos de demostración', 'tema_default' => 'light',
+                guardar_cfg(['marca_nombre' => 'Clínica Demo MediOS', 'marca_lema' => 'Medicina familiar · datos de demostración', 'tema_default' => 'light',
                     'color_acento' => '#0f8dbf', 'moneda' => 'MXN', 'zona_horaria' => 'America/Mexico_City', 'formato_fecha' => 'd/m/Y', 'giro' => 'medico',
                     'direccion' => 'Av. Ejemplo 123, Col. Centro, Oaxaca, Oax.', 'telefono' => '951 000 0000', 'email' => 'contacto@example.com',
                     'agenda_online' => '1', 'agenda_online_precio' => '500', 'recordatorio_auto' => '0', 'encuesta_auto' => '0', 'wa_incluido_auto' => '0',
-                    'web_titular' => 'Tu salud, en buenas manos', 'web_acerca' => 'Consultorio de demostración de MediAgenda. Todos los datos son ficticios.']);
+                    'web_titular' => 'Tu salud, en buenas manos', 'web_acerca' => 'Consultorio de demostración de MediOS. Todos los datos son ficticios.']);
                 // Médicos con horario
                 $meds = [];
                 foreach ([['Dra. Laura Méndez Ortiz', 'Medicina familiar'], ['Dr. Carlos Ruiz Herrera', 'Medicina interna']] as $i => [$n, $esp]) {
@@ -200,7 +200,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             if ($chk->fetchColumn()) throw new RuntimeException('Ese correo ya tiene una cuenta. Usa otro (por ejemplo demo-dental@mediagenda.com.mx).');
             $pdo = db();
             $pdo->prepare("INSERT INTO consultorios (nombre, slug, email, telefono, plan, estado, trial_inicio, trial_fin) VALUES (?,?,?,?, 'clinica', 'activa', CURDATE(), DATE_ADD(CURDATE(), INTERVAL 10 YEAR))")
-                ->execute(['Clínica Dental Demo MediAgenda', DEMO_DENTAL_SLUG, $email, '951 000 0001']);
+                ->execute(['Clínica Dental Demo MediOS', DEMO_DENTAL_SLUG, $email, '951 000 0001']);
             $cid = (int) $pdo->lastInsertId();
             $resumen = demo_en_tenant($cid, fn () => demo_dental_sembrar($cid, $email, $pass));
             auditar('demo_creado', 'consultorio', $cid, 'dental: ' . implode(', ', $resumen), null, $actor);
@@ -234,7 +234,7 @@ include __DIR__ . '/_head.php';
 <?php if (!$cid): ?>
 <form method="post" class="card" style="max-width:560px" autocomplete="off"><div class="card-body">
     <?= csrf_field() ?><input type="hidden" name="accion" value="crear">
-    <p class="small">Se crea "Clínica Demo MediAgenda" (/c/<?= DEMO_SLUG ?>) en plan Clínica, con 2 médicos, 12 pacientes, citas, consultas selladas, recetas, cobros y reseñas.</p>
+    <p class="small">Se crea "Clínica Demo MediOS" (/c/<?= DEMO_SLUG ?>) en plan Clínica, con 2 médicos, 12 pacientes, citas, consultas selladas, recetas, cobros y reseñas.</p>
     <div class="mb-2"><label class="form-label">Correo del administrador demo</label><input type="email" name="email" class="form-control" value="demo@mediagenda.com.mx" required></div>
     <div class="mb-3"><label class="form-label">Contraseña (escríbela tú; 10+ caracteres con letras y números)</label><input type="password" name="password" class="form-control" required minlength="10" autocomplete="new-password"></div>
     <button class="btn btn-primary"><i class="bi bi-magic"></i> Crear consultorio demo</button>
@@ -252,7 +252,7 @@ include __DIR__ . '/_head.php';
 <?php if (!$cidDental): ?>
 <form method="post" class="card" style="max-width:560px" autocomplete="off"><div class="card-body">
     <?= csrf_field() ?><input type="hidden" name="accion" value="crear_dental">
-    <p class="small">Se crea "Clínica Dental Demo MediAgenda" (/c/<?= DEMO_DENTAL_SLUG ?>) en plan Clínica, con 2 odontólogos y 10 pacientes.</p>
+    <p class="small">Se crea "Clínica Dental Demo MediOS" (/c/<?= DEMO_DENTAL_SLUG ?>) en plan Clínica, con 2 odontólogos y 10 pacientes.</p>
     <div class="mb-2"><label class="form-label">Correo del administrador demo</label><input type="email" name="email" class="form-control" value="demo-dental@mediagenda.com.mx" required></div>
     <div class="mb-3"><label class="form-label">Contraseña (escríbela tú; 10+ caracteres con letras y números)</label><input type="password" name="password" class="form-control" required minlength="10" autocomplete="new-password"></div>
     <button class="btn btn-primary"><i class="bi bi-magic"></i> Crear consultorio demo dental</button>

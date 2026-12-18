@@ -4,7 +4,7 @@
  *
  * No se escriben aquí las variables de la guía: cambian de versión. El dueño
  * sube el DICCIONARIO DE DATOS vigente (CSV) en /platform/giis y asigna a cada
- * variable un campo de MediAgenda (o un valor fijo), con su formato y su
+ * variable un campo de MediOS (o un valor fijo), con su formato y su
  * equivalencia de valores (p. ej. sexo M=H, F=M). Con ese mapeo cada
  * consultorio genera su reporte en Expediente → Reporte DGIS, con las
  * validaciones de la guía (obligatoriedad y longitud).
@@ -12,7 +12,7 @@
 require_once __DIR__ . '/functions.php';
 require_once __DIR__ . '/catalogos.php';
 
-/** Campos de MediAgenda disponibles para mapear. */
+/** Campos de MediOS disponibles para mapear. */
 function giis_fuentes(): array
 {
     return [

@@ -10,7 +10,7 @@
  */
 require_once __DIR__ . '/includes/functions.php';
 track_pageview('publico');
-$marca = 'MediAgenda';
+$marca = 'MediOS';
 $actualizado = '24 de noviembre de 2026';
 $wa = SOPORTE_WHATSAPP;
 
@@ -123,7 +123,7 @@ $secciones = [
     <section class="sg-sec text-center pb-5">
         <h2 class="justify-content-center mb-2">¿Tienes una pregunta de seguridad?</h2>
         <p class="text-secondary">Escríbenos y te respondemos con detalle técnico si lo necesitas. Si encuentras una vulnerabilidad, avísanos por el mismo medio.</p>
-        <a href="https://wa.me/<?= e($wa) ?>?text=<?= rawurlencode('Hola, tengo una pregunta sobre la seguridad de MediAgenda.') ?>" target="_blank" rel="noopener" class="btn btn-outline-primary"><i class="bi bi-whatsapp"></i> WhatsApp</a>
+        <a href="https://wa.me/<?= e($wa) ?>?text=<?= rawurlencode('Hola, tengo una pregunta sobre la seguridad de MediOS.') ?>" target="_blank" rel="noopener" class="btn btn-outline-primary"><i class="bi bi-whatsapp"></i> WhatsApp</a>
         <a href="mailto:<?= e(SOPORTE_EMAIL) ?>" class="btn btn-outline-secondary"><i class="bi bi-envelope"></i> <?= e(SOPORTE_EMAIL) ?></a>
         <p class="small text-muted mt-4 mb-0">Última actualización: <?= e($actualizado) ?></p>
     </section>

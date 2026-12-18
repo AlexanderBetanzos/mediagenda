@@ -26,11 +26,11 @@ function demo_dental_sembrar(int $cid, string $email, string $pass): array
         ->execute([$cid, 'Administración Demo Dental', $email, password_hash($pass, PASSWORD_DEFAULT), '5500000000']);
     $_SESSION['usuario']['id'] = $adminId = (int) $pdo->lastInsertId();   // autor de marcas e historial
 
-    guardar_cfg(['marca_nombre' => 'Clínica Dental Demo MediAgenda', 'marca_lema' => 'Odontología integral · datos de demostración', 'tema_default' => 'light',
+    guardar_cfg(['marca_nombre' => 'Clínica Dental Demo MediOS', 'marca_lema' => 'Odontología integral · datos de demostración', 'tema_default' => 'light',
         'color_acento' => '#0ea5a4', 'moneda' => 'MXN', 'zona_horaria' => 'America/Mexico_City', 'formato_fecha' => 'd/m/Y', 'giro' => 'dental',
         'direccion' => 'Av. Ejemplo 456, Col. Centro, Oaxaca, Oax.', 'telefono' => '951 000 0001', 'email' => 'contacto-dental@example.com',
         'agenda_online' => '1', 'agenda_online_precio' => '400', 'recordatorio_auto' => '0', 'encuesta_auto' => '0', 'wa_incluido_auto' => '0',
-        'web_titular' => 'Sonríe con confianza', 'web_acerca' => 'Clínica dental de demostración de MediAgenda. Todos los datos son ficticios.']);
+        'web_titular' => 'Sonríe con confianza', 'web_acerca' => 'Clínica dental de demostración de MediOS. Todos los datos son ficticios.']);
 
     // Odontólogos con horario
     $meds = [];

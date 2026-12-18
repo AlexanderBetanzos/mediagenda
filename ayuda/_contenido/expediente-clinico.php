@@ -62,5 +62,5 @@
     <div class="nota"><i class="bi bi-shield-lock"></i> Para proteger aún más los expedientes, activa la <b>verificación en dos pasos</b> en tu menú → <span class="ui">Seguridad de mi cuenta</span>. El administrador puede exigirla a todo el personal.</div>
 
     <h2 id="normas">NOM-004 y NOM-024</h2>
-    <p>El expediente de MediAgenda se construyó tomando como guía la <b>NOM-004-SSA3-2012</b> (del expediente clínico) y la <b>NOM-024-SSA3-2012</b> (sistemas de registro electrónico para la salud): identificación con CURP, catálogo CIE-10, notas con fecha, hora y autor que no se alteran, notas aclaratorias, control de acceso por rol, bitácora, sello de integridad y firma electrónica.</p>
-    <p>MediAgenda todavía no cuenta con la certificación de la DGIS. El contenido de cada nota (lo que se escribe) sigue siendo responsabilidad del médico, como en el papel. Más detalle en <a href="<?= BASE_URL ?>/seguridad">Seguridad</a>.</p>
+    <p>El expediente de MediOS se construyó tomando como guía la <b>NOM-004-SSA3-2012</b> (del expediente clínico) y la <b>NOM-024-SSA3-2012</b> (sistemas de registro electrónico para la salud): identificación con CURP, catálogo CIE-10, notas con fecha, hora y autor que no se alteran, notas aclaratorias, control de acceso por rol, bitácora, sello de integridad y firma electrónica.</p>
+    <p>MediOS todavía no cuenta con la certificación de la DGIS. El contenido de cada nota (lo que se escribe) sigue siendo responsabilidad del médico, como en el papel. Más detalle en <a href="<?= BASE_URL ?>/seguridad">Seguridad</a>.</p>

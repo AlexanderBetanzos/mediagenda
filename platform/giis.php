@@ -1,7 +1,7 @@
 <?php
 /**
  * GIIS-B015 (Consulta Externa): carga del diccionario de datos vigente y
- * mapeo de cada variable a un campo de MediAgenda.
+ * mapeo de cada variable a un campo de MediOS.
  */
 require_once __DIR__ . '/../includes/giis.php';
 require_platform_super();
@@ -40,7 +40,7 @@ $platNav = 'giis';
 include __DIR__ . '/_head.php';
 ?>
 <h1 class="h3 mb-1"><i class="bi bi-diagram-3"></i> Reporte de Consulta Externa (GIIS-B015)</h1>
-<p class="text-muted">Sube el diccionario de datos de la guía vigente (hoy <b>GIIS-B015-04-11</b>, 106 variables) y asigna a cada variable el campo de MediAgenda que le corresponde. No hace falta asignar todas (SaludTotal se certificó con 76 de 106), pero las que se asignen deben pasar las validaciones de la guía.</p>
+<p class="text-muted">Sube el diccionario de datos de la guía vigente (hoy <b>GIIS-B015-04-11</b>, 106 variables) y asigna a cada variable el campo de MediOS que le corresponde. No hace falta asignar todas (SaludTotal se certificó con 76 de 106), pero las que se asignen deben pasar las validaciones de la guía.</p>
 <div class="alert alert-light border small"><i class="bi bi-cloud-check"></i> Cada consultorio genera el archivo de intercambio en <b>TXT</b> (Expediente → Reporte DGIS). La guía también pide el formato <b>CIF</b>: su especificación viene en la guía; en cuanto la tengamos se agrega aquí. Los archivos se validan en el <b>Módulo de Carga Masiva (SINBA)</b> de la DGIS (usuario a dgis@salud.gob.mx o soporte.sinba@salud.gob.mx) y cada carga exitosa se registra en <a href="<?= BASE_URL ?>/platform/sgsi">SGSI</a> como evidencia.</div>
 <?php foreach (get_flash() as $f): ?><div class="alert alert-<?= e($f['tipo']) ?>"><?= e($f['msg']) ?></div><?php endforeach; ?>
 <form method="post" enctype="multipart/form-data" class="card mb-3"><div class="card-body row g-2 align-items-end">
@@ -55,7 +55,7 @@ include __DIR__ . '/_head.php';
     <?= $oblSin ? count($oblSin) . ' obligatorias sin asignar: ' . e(implode(', ', array_slice(array_column($oblSin, 'var'), 0, 12))) : 'Todas las obligatorias están asignadas.' ?></div>
 <form method="post" class="card"><?= csrf_field() ?><input type="hidden" name="accion" value="mapeo">
 <div class="table-responsive"><table class="table table-sm align-middle mb-0">
-    <thead><tr><th>Variable</th><th>Descripción</th><th>Tipo / long.</th><th style="min-width:230px">Campo de MediAgenda</th><th>Valor fijo</th><th>Fecha</th><th>Equivalencias</th><th>MAY</th></tr></thead>
+    <thead><tr><th>Variable</th><th>Descripción</th><th>Tipo / long.</th><th style="min-width:230px">Campo de MediOS</th><th>Valor fijo</th><th>Fecha</th><th>Equivalencias</th><th>MAY</th></tr></thead>
     <tbody>
     <?php foreach ($dic as $d): $m = $map[$d['var']] ?? []; $n = 'm[' . e($d['var']) . ']'; ?>
     <tr class="<?= $d['obl'] && empty($m['fuente']) ? 'table-warning' : '' ?>">

@@ -1,6 +1,6 @@
-<?php /* Artículo: Introducción a MediAgenda. */ ?>
-<h2 id="que-es">Qué es MediAgenda</h2>
-<p>MediAgenda es el sistema en la nube para consultorios y clínicas: agenda, expediente clínico, recetas, cobros, facturación y comunicación con tus pacientes en un solo lugar. Funciona desde el navegador de tu computadora, tablet o celular; no hay nada que instalar.</p>
+<?php /* Artículo: Introducción a MediOS. */ ?>
+<h2 id="que-es">Qué es MediOS</h2>
+<p>MediOS es el sistema en la nube para consultorios y clínicas: agenda, expediente clínico, recetas, cobros, facturación y comunicación con tus pacientes en un solo lugar. Funciona desde el navegador de tu computadora, tablet o celular; no hay nada que instalar.</p>
 
 <h2 id="secciones">Las secciones del sistema</h2>
 <div class="ca-cards">

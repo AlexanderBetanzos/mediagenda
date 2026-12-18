@@ -13,7 +13,7 @@ $slug = preg_replace('/[^a-z0-9-]/', '', (string) ($_GET['a'] ?? ''));
 $art = $slug !== '' ? ($arts[$slug] ?? null) : null;
 if ($slug !== '' && !$art) http_response_code(404);
 
-$marca = 'MediAgenda';
+$marca = 'MediOS';
 $cuerpo = $art ? ca_cuerpo($slug) : '';
 preg_match_all('/<h2 id="([^"]+)"[^>]*>(.*?)<\/h2>/s', $cuerpo, $toc, PREG_SET_ORDER);
 $slugs = array_keys($arts);
@@ -21,7 +21,7 @@ $pos = $art ? array_search($slug, $slugs, true) : false;
 $prev = $pos !== false && $pos > 0 ? $slugs[$pos - 1] : null;
 $next = $pos !== false && $pos < count($slugs) - 1 ? $slugs[$pos + 1] : null;
 $titulo = $art ? $art['titulo'] . ' · ' . $marca : ($slug !== '' ? 'Artículo no encontrado' : 'Centro de ayuda') . ' · ' . $marca;
-$desc = $art ? $art['desc'] : 'Guías paso a paso para usar MediAgenda: pacientes, agenda, expediente clínico, recetas, cobros, facturación y más.';
+$desc = $art ? $art['desc'] : 'Guías paso a paso para usar MediOS: pacientes, agenda, expediente clínico, recetas, cobros, facturación y más.';
 ?>
 <!doctype html>
 <html lang="es" data-tema="sistema">
@@ -198,7 +198,7 @@ $desc = $art ? $art['desc'] : 'Guías paso a paso para usar MediAgenda: paciente
 
         <div class="ca-h2">¿Necesitas ayuda?</div>
         <div class="ca-cards">
-            <a class="ca-card" href="https://wa.me/<?= e(SOPORTE_WHATSAPP) ?>?text=<?= rawurlencode('Hola, necesito ayuda con MediAgenda.') ?>" target="_blank" rel="noopener"><i class="bi bi-whatsapp"></i><b>Soporte por WhatsApp</b><span><?= e(SOPORTE_TEL) ?> · <?= e(SOPORTE_HORARIO) ?></span></a>
+            <a class="ca-card" href="https://wa.me/<?= e(SOPORTE_WHATSAPP) ?>?text=<?= rawurlencode('Hola, necesito ayuda con MediOS.') ?>" target="_blank" rel="noopener"><i class="bi bi-whatsapp"></i><b>Soporte por WhatsApp</b><span><?= e(SOPORTE_TEL) ?> · <?= e(SOPORTE_HORARIO) ?></span></a>
             <a class="ca-card" href="mailto:<?= e(SOPORTE_EMAIL) ?>"><i class="bi bi-envelope"></i><b>Correo</b><span><?= e(SOPORTE_EMAIL) ?></span></a>
             <a class="ca-card" href="<?= BASE_URL ?>/seguridad"><i class="bi bi-shield-check"></i><b>Seguridad y privacidad</b><span>Cómo protegemos el expediente y los datos de tus pacientes.</span></a>
         </div>
@@ -231,7 +231,7 @@ $desc = $art ? $art['desc'] : 'Guías paso a paso para usar MediAgenda: paciente
                 <?php if ($prev): ?><a href="<?= ca_url($prev) ?>"><small>← Anterior</small><?= e($arts[$prev]['titulo']) ?></a><?php endif; ?>
                 <?php if ($next): ?><a class="sig" href="<?= ca_url($next) ?>"><small>Siguiente →</small><?= e($arts[$next]['titulo']) ?></a><?php endif; ?>
             </div>
-            <div class="ca-pie">¿No encontraste lo que buscabas? <a href="https://wa.me/<?= e(SOPORTE_WHATSAPP) ?>?text=<?= rawurlencode('Hola, tengo una duda sobre "' . $art['titulo'] . '" en MediAgenda.') ?>" target="_blank" rel="noopener">Escríbenos por WhatsApp</a>.</div>
+            <div class="ca-pie">¿No encontraste lo que buscabas? <a href="https://wa.me/<?= e(SOPORTE_WHATSAPP) ?>?text=<?= rawurlencode('Hola, tengo una duda sobre "' . $art['titulo'] . '" en MediOS.') ?>" target="_blank" rel="noopener">Escríbenos por WhatsApp</a>.</div>
         </div>
         <?php if (count($toc) > 1): ?>
         <nav class="ca-toc" id="caToc"><div class="t"><i class="bi bi-list-ul"></i> En esta página</div>

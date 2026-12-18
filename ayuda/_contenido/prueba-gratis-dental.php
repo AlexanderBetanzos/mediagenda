@@ -1,6 +1,6 @@
 <?php
 /*
- * Artículo: guía para el dentista que prueba MediAgenda (registro, login,
+ * Artículo: guía para el dentista que prueba MediOS (registro, login,
  * contraseña y recorrido dental). Las capturas viven en assets/img/ayuda/ y
  * solo se muestran si el archivo existe (las de adentro del sistema se toman
  * del consultorio demo dental: /platform/demo).
@@ -10,7 +10,7 @@ $cap = function (string $archivo, string $pie): string {
     if (!is_file(__DIR__ . '/../../assets/img/ayuda/' . $archivo)) return '';
     return '<figure class="ca-fig"><img src="' . BASE_URL . '/assets/img/ayuda/' . rawurlencode($archivo) . '" alt="' . e($pie) . '" loading="lazy" data-zoom><figcaption>' . e($pie) . '</figcaption></figure>';
 };
-$wa = 'https://wa.me/' . SOPORTE_WHATSAPP . '?text=' . rawurlencode('Hola, tengo un consultorio dental y quiero ver el demo de MediAgenda.');
+$wa = 'https://wa.me/' . SOPORTE_WHATSAPP . '?text=' . rawurlencode('Hola, tengo un consultorio dental y quiero ver el demo de MediOS.');
 $dias = trial_dias_oferta();
 ?>
 <p class="ca-lead">Esta guía te lleva de la mano, clic por clic: ver el recorrido sin registrarte, crear tu cuenta gratis, entrar, recuperar tu contraseña y qué probar primero. Toma unos <b>3 minutos</b> crear la cuenta.</p>

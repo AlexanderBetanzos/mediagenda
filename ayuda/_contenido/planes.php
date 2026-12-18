@@ -1,5 +1,5 @@
 <?php /* Artículo: planes y prueba gratis. Precios en vivo de la tabla `planes`. */ ?>
-<p>MediAgenda se paga por mes, por consultorio (no por médico). Todos los precios incluyen IVA y no hay costo de instalación ni contratos forzosos.</p>
+<p>MediOS se paga por mes, por consultorio (no por médico). Todos los precios incluyen IVA y no hay costo de instalación ni contratos forzosos.</p>
 <h2 id="planes">Planes</h2>
 <div class="ca-cards">
 <?php foreach (planes_mp() as $k => $pl): ?>
@@ -12,4 +12,4 @@
 <h2 id="extras">Timbres y mensajes de WhatsApp</h2>
 <p>La facturación electrónica usa timbres y el WhatsApp incluido usa mensajes. Algunos planes traen una cantidad al mes y puedes comprar paquetes de prepago que no caducan. Ver <a href="<?= BASE_URL ?>/ayuda/facturacion-electronica">Facturación electrónica</a> y <a href="<?= BASE_URL ?>/ayuda/mensajes-whatsapp">Mensajes de WhatsApp</a>.</p>
 <h2 id="fundaciones">Fundaciones</h2>
-<p>Las fundaciones, asociaciones civiles e I.A.P. sin fines de lucro pueden usar MediAgenda sin costo, con las funciones del plan Clínica.</p>
+<p>Las fundaciones, asociaciones civiles e I.A.P. sin fines de lucro pueden usar MediOS sin costo, con las funciones del plan Clínica.</p>
