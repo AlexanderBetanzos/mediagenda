@@ -6,6 +6,7 @@
  * mismos del consultorio demo dental (platform/_demo_dental.php).
  * Todo va marcado DEMO; nada es un testimonio ni una cifra real.
  * Avanza solo cada 9 s, con flechas del teclado o tocando cada paso.
+ * /demo-dental#paso-N abre directo la escena N (en pausa).
  */
 require_once __DIR__ . '/includes/functions.php';
 tenant_override(1);                 // marca pública del producto
@@ -383,6 +384,8 @@ h1 em{font-style:normal;color:var(--b)}
     document.getElementById('prev').onclick = function () { ir(i - 1, true); pausa(false); };
     play.onclick = function () { pausa(!on); };
     document.addEventListener('keydown', function (e) { if (e.key === 'ArrowRight') { ir(i + 1, true); pausa(false); } if (e.key === 'ArrowLeft') { ir(i - 1, true); pausa(false); } });
+    var m = /^#paso-(\d+)$/.exec(location.hash);   // enlace directo a una escena: /demo-dental#paso-5
+    if (m) { ir(+m[1] - 1); on = false; }
     pausa(on); raf = requestAnimationFrame(tick);
 })();
 </script>
