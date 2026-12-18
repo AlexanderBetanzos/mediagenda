@@ -93,8 +93,11 @@ body.ui-clean .sidebar .brand-logo {
 }
 body.ui-clean .sidebar .brand-logo img { max-width: 40px !important; max-height: 40px !important; border-radius: 0 !important; object-fit: cover; }
 body.ui-clean .sidebar .brand-logo .bi { font-size: 1.35rem !important; }
+/* Nombres largos ("Clínica Dental Demo MediOS"): hasta 2 líneas, luego "…". */
 body.ui-clean .sidebar .brand-name { text-align: left !important; font-size: 1.08rem !important; font-weight: 800; letter-spacing: -.02em; color: var(--c-txt) !important;
-                                     white-space: nowrap; overflow: hidden; text-overflow: ellipsis; align-self: end; line-height: 1.15; }
+                                     white-space: normal; overflow: hidden; overflow-wrap: anywhere; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2;
+                                     align-self: end; line-height: 1.15; min-width: 0; }
+body.ui-clean .sidebar .brand-name.largo { font-size: .95rem !important; }
 body.ui-clean .sidebar .brand-sub { align-self: start; font-size: .62rem; letter-spacing: .12em; color: var(--g-brand) !important; font-weight: 700; }
 
 body.ui-clean .sidebar .nav-sec { color: var(--c-txt-3) !important; font-size: .62rem; padding: .9rem 1.4rem .3rem; }

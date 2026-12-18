@@ -212,7 +212,7 @@ $bsAttr   = $tema === 'light' ? ' data-bs-theme="light"' : '';
                     <?php else: ?>
                         <span class="brand-logo"><i class="bi bi-heart-pulse-fill" style="font-size:1.9rem;color:var(--brand)"></i></span>
                     <?php endif; ?>
-                    <div class="brand-name"><?= e($marca) ?></div>
+                    <div class="brand-name<?= mb_strlen($marca) > 18 ? ' largo' : '' ?>" title="<?= e($marca) ?>"><?= e($marca) ?></div>
                     <small class="brand-sub"><i class="bi bi-lightning-charge-fill"></i> <?= strtoupper(et('Panel')) ?></small>
                 </a>
                 <?php
