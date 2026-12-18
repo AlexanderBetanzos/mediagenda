@@ -219,7 +219,7 @@ $bsAttr   = $tema === 'light' ? ' data-bs-theme="light"' : '';
                     }).join('');
                     var fd = new FormData(); fd.append('csrf', CS); fd.append('accion', 'vistas');
                     fetch(B + '/notificaciones/api', {method: 'POST', body: fd, credentials: 'same-origin'});
-                    document.getElementById('notifN').hidden = true;
+                    document.getElementById('notifN').hidden = true; var nv = document.getElementById('notifNav'); if (nv) nv.hidden = true;
                 }).catch(function () { document.getElementById('notifLista').innerHTML = '<div class="notif-vacio"><?= e(t('No se pudieron cargar.')) ?></div>'; cargado = false; });
             });
         })();
@@ -334,6 +334,7 @@ $bsAttr   = $tema === 'light' ? ' data-bs-theme="light"' : '';
                 <ul class="nav flex-column">
                     <?= $sec('Principal') ?>
                     <?= $li('dashboard', BASE_URL . '/dashboard', 'bi-grid-1x2-fill', t('Dashboard')) ?>
+                    <li class="nav-item"><a class="nav-link<?= nav_active('notificaciones', $activo) ?>" href="<?= BASE_URL ?>/notificaciones/index"><i class="bi bi-bell"></i> <?= et('Notificaciones') ?><span class="badge rounded-pill text-bg-danger ms-auto" id="notifNav"<?= $__nn ? '' : ' hidden' ?>><?= $__nn > 9 ? '9+' : $__nn ?></span></a></li>
                     <?php if (modulo_activo('citas')) echo $li('citas', BASE_URL . '/citas/index', 'bi-calendar-check', t('Agenda')); ?>
                     <?php if (modulo_activo('citas') && $esClin) echo $li('horarios', BASE_URL . '/citas/horarios', 'bi-clock-history', $esAdm ? t('Horarios') : t('Mi horario')); ?>
                     <?php if (modulo_activo('pacientes')) echo $li('pacientes', BASE_URL . '/pacientes/index', 'bi-people', t('Pacientes')); ?>

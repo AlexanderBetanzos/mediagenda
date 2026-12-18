@@ -25,6 +25,7 @@ foreach ($eventos as $ev) {
 }
 
 $titulo = t('Notificaciones');
+$activo = 'notificaciones';
 include __DIR__ . '/../includes/header.php';
 ?>
 <style>
