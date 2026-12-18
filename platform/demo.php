@@ -14,14 +14,15 @@ require_once __DIR__ . '/../includes/functions.php';
 require_once __DIR__ . '/../includes/ece.php';
 require_once __DIR__ . '/../includes/encuestas.php';
 require_once __DIR__ . '/../includes/recetas.php';
+require_once __DIR__ . '/_demo_dental.php';
 require_platform_super();
 $actor = ['nombre' => (platform_admin()['nombre'] ?? 'Plataforma') . ' (plataforma)'];
 const DEMO_SLUG = 'demo';
 
-function demo_cid(): ?int
+function demo_cid(string $slug = DEMO_SLUG): ?int
 {
     $st = db()->prepare('SELECT id FROM consultorios WHERE slug = ?');
-    $st->execute([DEMO_SLUG]);
+    $st->execute([$slug]);
     $v = $st->fetchColumn();
     return $v ? (int) $v : null;
 }
@@ -36,8 +37,11 @@ function demo_en_tenant(int $cid, callable $fn)
     finally { if ($prev === null) unset($_SESSION['usuario']); else $_SESSION['usuario'] = $prev; cfg_all(true); }
 }
 
-/** Citas de hoy, mañana y la semana pasada (borra las de demo anteriores). */
-function demo_citas(int $cid, array $meds, array $pacs): void
+/**
+ * Citas de hoy, mañana y la semana pasada (borra las de demo anteriores).
+ * $motivos: 10 motivos para hoy/mañana + 1 para los días pasados (demo dental).
+ */
+function demo_citas(int $cid, array $meds, array $pacs, ?array $motivos = null): void
 {
     $pdo = db();
     $pdo->prepare("DELETE FROM citas WHERE consultorio_id = ? AND (notas LIKE '[demo]%' OR origen = 'demo')")->execute([$cid]);
@@ -51,7 +55,9 @@ function demo_citas(int $cid, array $meds, array $pacs): void
         [$man, '09:00', 6, 0, 'Consulta general', 'confirmada'], [$man, '10:00', 7, 1, 'Seguimiento diabetes', 'programada'],
         [$man, '11:30', 8, 0, 'Chequeo anual', 'programada'], [$man, '16:00', 9, 1, 'Videoconsulta', 'programada'],
     ];
-    for ($d = 1; $d <= 6; $d++) $plan[] = [date('Y-m-d', strtotime("-$d days")), sprintf('%02d:00', 9 + $d), ($d + 3) % count($pacs), $d % 2, 'Consulta general', $d === 3 ? 'no_asistio' : 'atendida'];
+    if ($motivos) foreach ($plan as $i => &$x) $x[4] = $motivos[$i] ?? $x[4];
+    unset($x);
+    for ($d = 1; $d <= 6; $d++) $plan[] = [date('Y-m-d', strtotime("-$d days")), sprintf('%02d:00', 9 + $d), ($d + 3) % count($pacs), $d % 2, $motivos[10] ?? 'Consulta general', $d === 3 ? 'no_asistio' : 'atendida'];
     foreach ($plan as [$f, $h, $p, $m, $mot, $est]) $ins->execute([$cid, $pacs[$p], $meds[$m], $f, $h, $mot, $est, bin2hex(random_bytes(16))]);
 }
 
@@ -184,15 +190,31 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             });
             auditar('demo_creado', 'consultorio', $cid, implode(', ', $resumen), null, $actor);
             flash('Consultorio demo creado: ' . implode(', ', $resumen) . '.');
+        } elseif ($accion === 'crear_dental') {
+            if (demo_cid(DEMO_DENTAL_SLUG)) throw new RuntimeException('El consultorio demo dental ya existe.');
+            $email = trim((string) ($_POST['email'] ?? ''));
+            $pass = (string) ($_POST['password'] ?? '');
+            if (!filter_var($email, FILTER_VALIDATE_EMAIL)) throw new RuntimeException('Escribe un correo válido para el administrador demo.');
+            if ($e = password_politica($pass, $email)) throw new RuntimeException($e);
+            $chk = db()->prepare('SELECT 1 FROM usuarios WHERE email = ?'); $chk->execute([$email]);
+            if ($chk->fetchColumn()) throw new RuntimeException('Ese correo ya tiene una cuenta. Usa otro (por ejemplo demo-dental@mediagenda.com.mx).');
+            $pdo = db();
+            $pdo->prepare("INSERT INTO consultorios (nombre, slug, email, telefono, plan, estado, trial_inicio, trial_fin) VALUES (?,?,?,?, 'clinica', 'activa', CURDATE(), DATE_ADD(CURDATE(), INTERVAL 10 YEAR))")
+                ->execute(['Clínica Dental Demo MediAgenda', DEMO_DENTAL_SLUG, $email, '951 000 0001']);
+            $cid = (int) $pdo->lastInsertId();
+            $resumen = demo_en_tenant($cid, fn () => demo_dental_sembrar($cid, $email, $pass));
+            auditar('demo_creado', 'consultorio', $cid, 'dental: ' . implode(', ', $resumen), null, $actor);
+            flash('Consultorio demo dental creado: ' . implode(', ', $resumen) . '.');
         } elseif ($accion === 'refrescar') {
-            $cid = demo_cid();
+            $dental = ($_POST['perfil'] ?? '') === 'dental';
+            $cid = demo_cid($dental ? DEMO_DENTAL_SLUG : DEMO_SLUG);
             if (!$cid) throw new RuntimeException('Primero crea el consultorio demo.');
-            demo_en_tenant($cid, function () use ($cid) {
+            demo_en_tenant($cid, function () use ($cid, $dental) {
                 $m = db()->prepare("SELECT id FROM usuarios WHERE consultorio_id = ? AND rol = 'medico' ORDER BY id"); $m->execute([$cid]);
                 $p = db()->prepare('SELECT id FROM pacientes WHERE consultorio_id = ? ORDER BY id'); $p->execute([$cid]);
                 $meds = array_map('intval', $m->fetchAll(PDO::FETCH_COLUMN)); $pacs = array_map('intval', $p->fetchAll(PDO::FETCH_COLUMN));
                 if (count($meds) < 2 || count($pacs) < 10) throw new RuntimeException('Faltan médicos o pacientes demo.');
-                demo_citas($cid, $meds, $pacs);
+                demo_citas($cid, $meds, $pacs, $dental ? demo_dental_motivos() : null);
             });
             flash('Citas demo movidas a hoy y mañana.');
         }
@@ -201,6 +223,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 }
 
 $cid = demo_cid();
+$cidDental = demo_cid(DEMO_DENTAL_SLUG);
 $titulo = 'Consultorio demo';
 $platNav = 'demo';
 include __DIR__ . '/_head.php';
@@ -221,6 +244,24 @@ include __DIR__ . '/_head.php';
     <p class="mb-2"><i class="bi bi-check-circle text-success"></i> El consultorio demo existe (id <?= $cid ?>). Entra en <a href="<?= BASE_URL ?>/auth/login" target="_blank">/auth/login</a> con el correo demo, o desde la lista de consultorios con el botón de entrar.</p>
     <p class="small text-muted">Página pública: <a href="<?= BASE_URL ?>/c/<?= DEMO_SLUG ?>" target="_blank">/c/<?= DEMO_SLUG ?></a></p>
     <form method="post"><?= csrf_field() ?><input type="hidden" name="accion" value="refrescar"><button class="btn btn-outline-primary"><i class="bi bi-arrow-repeat"></i> Refrescar fechas (citas hoy y mañana)</button></form>
+</div></div>
+<?php endif; ?>
+
+<h2 class="h5 mt-4 mb-1"><i class="bi bi-emoji-smile"></i> Consultorio demo dental</h2>
+<p class="text-muted small">Para prospectos dentistas: interfaz de odontología, odontogramas con plan de tratamiento, periodontograma, notas de evolución, presupuestos con abonos, receta, cobros y reseñas. Guía para el prospecto: <a href="<?= BASE_URL ?>/ayuda/prueba-gratis-dental" target="_blank">/ayuda/prueba-gratis-dental</a>.</p>
+<?php if (!$cidDental): ?>
+<form method="post" class="card" style="max-width:560px" autocomplete="off"><div class="card-body">
+    <?= csrf_field() ?><input type="hidden" name="accion" value="crear_dental">
+    <p class="small">Se crea "Clínica Dental Demo MediAgenda" (/c/<?= DEMO_DENTAL_SLUG ?>) en plan Clínica, con 2 odontólogos y 10 pacientes.</p>
+    <div class="mb-2"><label class="form-label">Correo del administrador demo</label><input type="email" name="email" class="form-control" value="demo-dental@mediagenda.com.mx" required></div>
+    <div class="mb-3"><label class="form-label">Contraseña (escríbela tú; 10+ caracteres con letras y números)</label><input type="password" name="password" class="form-control" required minlength="10" autocomplete="new-password"></div>
+    <button class="btn btn-primary"><i class="bi bi-magic"></i> Crear consultorio demo dental</button>
+</div></form>
+<?php else: ?>
+<div class="card" style="max-width:640px"><div class="card-body">
+    <p class="mb-2"><i class="bi bi-check-circle text-success"></i> El demo dental existe (id <?= $cidDental ?>). Entra en <a href="<?= BASE_URL ?>/auth/login" target="_blank">/auth/login</a> con su correo demo.</p>
+    <p class="small text-muted">Página pública: <a href="<?= BASE_URL ?>/c/<?= DEMO_DENTAL_SLUG ?>" target="_blank">/c/<?= DEMO_DENTAL_SLUG ?></a></p>
+    <form method="post"><?= csrf_field() ?><input type="hidden" name="accion" value="refrescar"><input type="hidden" name="perfil" value="dental"><button class="btn btn-outline-primary"><i class="bi bi-arrow-repeat"></i> Refrescar fechas (citas hoy y mañana)</button></form>
 </div></div>
 <?php endif; ?>
 <?php include __DIR__ . '/_foot.php'; ?>

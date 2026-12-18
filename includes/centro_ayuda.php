@@ -25,6 +25,7 @@ function ca_secciones(): array
         ['inicio', 'Inicio', 'bi-house', [
             ['introduccion', 'Introducción', 'custom', 'Qué es MediAgenda y cómo está organizado.'],
             ['primeros-pasos', 'Primeros pasos', 'custom', 'Deja tu consultorio listo en una tarde.'],
+            ['prueba-gratis-dental', 'Prueba gratis para dentistas', 'custom', 'Registro, inicio de sesión, contraseña y recorrido dental, paso a paso.'],
             ['planes', 'Planes y prueba gratis', 'custom', 'Qué incluye cada plan y cómo funciona la prueba.'],
             ['migrar', 'Migrar desde otro sistema', ['ruta:migrar/index'], 'Trae pacientes, citas, historial y documentos de Nimbo, Doctoralia o Excel.'],
         ]],
