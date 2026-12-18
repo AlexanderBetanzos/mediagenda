@@ -176,9 +176,54 @@ $bsAttr   = $tema === 'light' ? ' data-bs-theme="light"' : '';
                 <li><a class="dropdown-item" href="#" onclick="setIdioma('en');return false">🇺🇸 English</a></li>
             </ul>
         </div>
-        <a href="<?= BASE_URL ?>/dashboard" class="icon-btn" title="Notificaciones">
-            <i class="bi bi-bell"></i><span class="dot"></span>
-        </a>
+        <?php require_once __DIR__ . '/notificaciones.php'; $__nn = 0; try { $__nn = notif_no_leidas(); } catch (Throwable $e) {} ?>
+        <div class="dropdown" id="notifDd">
+            <a href="<?= BASE_URL ?>/notificaciones/index" class="icon-btn" data-bs-toggle="dropdown" data-bs-auto-close="outside" title="<?= et('Notificaciones') ?>" aria-label="<?= et('Notificaciones') ?>">
+                <i class="bi bi-bell"></i><span class="notif-n" id="notifN"<?= $__nn ? '' : ' hidden' ?>><?= $__nn > 9 ? '9+' : $__nn ?></span>
+            </a>
+            <div class="dropdown-menu dropdown-menu-end notif-menu p-0">
+                <div class="notif-hd"><b><?= et('Notificaciones') ?></b><a href="<?= BASE_URL ?>/notificaciones/index" class="small"><?= et('Ver todas') ?></a></div>
+                <div id="notifLista" class="notif-lista"><div class="notif-vacio"><span class="spinner-border spinner-border-sm"></span></div></div>
+                <a href="<?= BASE_URL ?>/notificaciones/index" class="notif-ft"><?= et('Ver todas las notificaciones') ?> <i class="bi bi-arrow-right"></i></a>
+            </div>
+        </div>
+        <style>
+        .notif-n{position:absolute;top:2px;right:2px;min-width:17px;height:17px;padding:0 4px;border-radius:9px;background:#ef4444;color:#fff;font-size:.66rem;font-weight:700;line-height:17px;text-align:center;box-shadow:0 0 0 2px var(--bs-body-bg)}
+        .notif-menu{width:360px;max-width:calc(100vw - 24px);border-radius:14px;overflow:hidden}
+        .notif-hd{display:flex;justify-content:space-between;align-items:center;padding:.75rem 1rem;border-bottom:1px solid var(--bs-border-color)}
+        .notif-lista{max-height:380px;overflow:auto}
+        .notif-it{display:flex;gap:.65rem;padding:.65rem 1rem;text-decoration:none;color:inherit;border-bottom:1px solid var(--bs-border-color-translucent);position:relative}
+        .notif-it:hover{background:var(--bs-tertiary-bg)}
+        .notif-it.nueva{background:color-mix(in srgb,var(--brand) 7%,transparent)}
+        .notif-it.nueva:after{content:"";position:absolute;right:12px;top:14px;width:7px;height:7px;border-radius:50%;background:var(--brand)}
+        .notif-ic{flex:none;width:32px;height:32px;border-radius:9px;display:flex;align-items:center;justify-content:center}
+        .notif-t{font-size:.86rem;font-weight:600;line-height:1.25;padding-right:10px}
+        .notif-d{font-size:.78rem;color:var(--bs-secondary-color);line-height:1.3}
+        .notif-h{font-size:.72rem;color:var(--bs-secondary-color)}
+        .notif-vacio{padding:1.6rem 1rem;text-align:center;color:var(--bs-secondary-color);font-size:.88rem}
+        .notif-ft{display:block;text-align:center;padding:.6rem;font-size:.85rem;font-weight:600;text-decoration:none;border-top:1px solid var(--bs-border-color)}
+        </style>
+        <script>
+        (function () {
+            var dd = document.getElementById('notifDd'); if (!dd) return;
+            var B = <?= json_encode(BASE_URL) ?>, CS = <?= json_encode(csrf_token()) ?>, cargado = false;
+            var esc = function (s) { var d = document.createElement('div'); d.textContent = s == null ? '' : s; return d.innerHTML; };
+            dd.addEventListener('show.bs.dropdown', function () {
+                if (cargado) return; cargado = true;
+                fetch(B + '/notificaciones/api', {credentials: 'same-origin'}).then(function (r) { return r.json(); }).then(function (j) {
+                    var L = document.getElementById('notifLista');
+                    if (!j.items.length) { L.innerHTML = '<div class="notif-vacio"><i class="bi bi-bell-slash d-block mb-1" style="font-size:1.6rem"></i><?= e(t('Sin notificaciones por ahora.')) ?></div>'; }
+                    else L.innerHTML = j.items.map(function (n) {
+                        return '<a class="notif-it' + (n.nueva ? ' nueva' : '') + '" href="' + esc(n.url) + '"><span class="notif-ic" style="background:color-mix(in srgb,' + n.color + ' 14%,transparent);color:' + n.color + '"><i class="bi ' + n.icono + '"></i></span>'
+                             + '<span class="min-w-0"><span class="notif-t d-block">' + esc(n.titulo) + '</span>' + (n.detalle ? '<span class="notif-d d-block">' + esc(n.detalle) + '</span>' : '') + '<span class="notif-h">' + esc(n.hace) + '</span></span></a>';
+                    }).join('');
+                    var fd = new FormData(); fd.append('csrf', CS); fd.append('accion', 'vistas');
+                    fetch(B + '/notificaciones/api', {method: 'POST', body: fd, credentials: 'same-origin'});
+                    document.getElementById('notifN').hidden = true;
+                }).catch(function () { document.getElementById('notifLista').innerHTML = '<div class="notif-vacio"><?= e(t('No se pudieron cargar.')) ?></div>'; cargado = false; });
+            });
+        })();
+        </script>
         <div class="dropdown">
             <a href="#" class="d-flex align-items-center text-decoration-none dropdown-toggle" data-bs-toggle="dropdown">
                 <span class="avatar-circle"><?= e($ini) ?></span>
