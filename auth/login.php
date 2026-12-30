@@ -25,8 +25,9 @@ if ($pend && ($pend['exp'] ?? 0) < time()) { unset($_SESSION['2fa_pend']); $pend
 if (isset($_GET['cancelar2fa'])) { unset($_SESSION['2fa_pend']); redirect('/auth/login'); }
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-    verify_csrf();
-    if (login_bloqueado()) {
+    if (!csrf_valido()) {
+        $error = csrf_mensaje();
+    } elseif (login_bloqueado()) {
         $error = t('Demasiados intentos fallidos desde esta conexión. Espera 15 minutos y vuelve a intentarlo.');
     } elseif ($pend && isset($_POST['codigo'])) {
         // Segundo paso: código de la app autenticadora o de respaldo.

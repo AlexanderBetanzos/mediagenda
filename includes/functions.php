@@ -8,6 +8,9 @@ if (session_status() === PHP_SESSION_NONE) {
     // Cookie de sesión fuera del alcance de JavaScript, sin viajar en peticiones
     // de otros sitios y, en HTTPS, solo por canal cifrado.
     $__https = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off') || (($_SERVER['HTTP_X_FORWARDED_PROTO'] ?? '') === 'https');
+    // PHP borra por defecto las sesiones a los 24 min sin uso, antes que el cierre por
+    // inactividad del consultorio (hasta 240 min, ver sesion_inactividad()).
+    ini_set('session.gc_maxlifetime', '28800');
     session_set_cookie_params(['lifetime' => 0, 'path' => '/', 'secure' => $__https, 'httponly' => true, 'samesite' => 'Lax']);
     session_start();
 }
@@ -603,16 +606,60 @@ function csrf_field(): string
     return '<input type="hidden" name="csrf" value="' . csrf_token() . '">';
 }
 
+/** ¿El POST trae el token de esta sesión? Una sesión sin token nunca es válida. */
+function csrf_valido(): bool
+{
+    $esperado = $_SESSION['csrf'] ?? '';
+    $token    = $_POST['csrf'] ?? '';
+    return is_string($token) && $esperado !== '' && hash_equals($esperado, $token);
+}
+
+/** Aviso para los formularios de acceso, que se vuelven a mostrar con un token nuevo. */
+function csrf_mensaje(): string
+{
+    return t('La página estuvo abierta mucho tiempo y caducó. Ya la renovamos: vuelve a escribir tu contraseña.');
+}
+
 /** Verifica el token en peticiones POST; aborta si es inválido. */
 function verify_csrf(): void
 {
-    if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-        $token = $_POST['csrf'] ?? '';
-        if (!hash_equals($_SESSION['csrf'] ?? '', $token)) {
-            http_response_code(419);
-            die('Token de seguridad inválido. Recarga la página e inténtalo de nuevo.');
-        }
+    if ($_SERVER['REQUEST_METHOD'] !== 'POST' || csrf_valido()) return;
+
+    http_response_code(419);
+    // Peticiones de JavaScript: texto simple. Solo la navegación normal ve la página.
+    $modo = $_SERVER['HTTP_SEC_FETCH_MODE'] ?? 'navigate';
+    if ($modo !== 'navigate' || !empty($_SERVER['HTTP_X_REQUESTED_WITH'])
+        || str_contains($_SERVER['HTTP_ACCEPT'] ?? '', 'application/json')) {
+        die('Token de seguridad inválido. Recarga la página e inténtalo de nuevo.');
     }
+    // Una sola diagonal inicial: "//otro.com" sería un enlace a otro sitio.
+    $url = '/' . ltrim((string) ($_SERVER['REQUEST_URI'] ?? ''), '/\\');
+    ?>
+<!doctype html>
+<html lang="<?= e(idioma_actual()) ?>">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title><?= et('La página caducó') ?></title>
+    <style>
+        body { margin:0; min-height:100vh; display:grid; place-items:center; background:#f1f5f9; color:#0f172a; font:16px/1.5 system-ui,sans-serif }
+        main { background:#fff; max-width:420px; margin:16px; padding:32px; border-radius:16px; text-align:center; box-shadow:0 8px 30px rgba(15,23,42,.1) }
+        h1 { font-size:1.3rem; margin:0 0 8px } p { color:#475569; margin:0 0 24px }
+        a { display:block; padding:12px; border-radius:10px; background:#2563eb; color:#fff; text-decoration:none; font-weight:600 }
+        a + a { background:none; color:#475569; font-weight:400; margin-top:8px }
+    </style>
+</head>
+<body>
+<main>
+    <h1><?= et('La página caducó') ?></h1>
+    <p><?= et('Estuvo abierta mucho tiempo y, por seguridad, no se guardó lo que enviaste. Vuelve a cargarla e inténtalo de nuevo.') ?></p>
+    <a href="<?= e($url) ?>"><?= et('Volver a cargar') ?></a>
+    <a href="#" onclick="history.back();return false"><?= et('Regresar para copiar lo que escribí') ?></a>
+</main>
+</body>
+</html>
+    <?php
+    exit;
 }
 
 /* --------------------------------------------------------------------

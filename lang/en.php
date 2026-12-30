@@ -39,6 +39,11 @@ return [
     'Volver al sitio'       => 'Back to site',
     '¿Eres paciente? Entra al portal' => 'Are you a patient? Go to the portal',
     'Correo o contraseña incorrectos.' => 'Incorrect email or password.',
+    'La página estuvo abierta mucho tiempo y caducó. Ya la renovamos: vuelve a escribir tu contraseña.' => 'This page was open too long and expired. We refreshed it: please enter your password again.',
+    'La página caducó' => 'This page expired',
+    'Estuvo abierta mucho tiempo y, por seguridad, no se guardó lo que enviaste. Vuelve a cargarla e inténtalo de nuevo.' => 'It was open too long and, for security, what you submitted was not saved. Reload it and try again.',
+    'Volver a cargar' => 'Reload',
+    'Regresar para copiar lo que escribí' => 'Go back to copy what I wrote',
 
     // Dashboard / comunes
     'Hoy'                => 'Today',

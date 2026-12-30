@@ -32,9 +32,9 @@ $ok       = isset($_GET['registrado'])
     : '';
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-    verify_csrf();
-
-    if ($modo === 'setup') {
+    if (!csrf_valido()) {
+        $error = csrf_mensaje();
+    } elseif ($modo === 'setup') {
         if ($hayAdmin) redirect('/platform/login');
         if (!es_superadmin()) {
             $error = t('Para crear el primer súper usuario debes iniciar sesión como súper-admin del sistema.');

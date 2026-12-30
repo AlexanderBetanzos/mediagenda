@@ -26,8 +26,9 @@ $aviso = isset($_GET['inactivo'])
     ? 'El portal no está disponible por ahora. Pregunta en tu consultorio.'
     : '';
 
-if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-    verify_csrf();
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && !csrf_valido()) {
+    $error = csrf_mensaje();
+} elseif ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $email = trim($_POST['email'] ?? '');
     $pass  = $_POST['password'] ?? '';
 
