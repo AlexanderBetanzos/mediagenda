@@ -21,12 +21,14 @@ tenant_override(1);
 $marca = marca_nombre();
 tenant_override(null, true);
 track_pageview('publico');
+require_once __DIR__ . '/includes/idioma_html.php';
+idioma_html_inicio($marca);
 
 /* La landing va SIEMPRE en claro: es una página de marketing y el modo oscuro
    se ve mal aquí. No se lee la cookie ni se ofrece el interruptor. */
 ?>
 <!doctype html>
-<html lang="es">
+<html lang="<?= e(idioma_actual()) ?>">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -69,6 +71,7 @@ track_pageview('publico');
 <nav class="navbar navbar-expand-lg landing-nav sticky-top">
     <div class="container">
         <a class="navbar-brand fw-bold text-brand" href="#"><i class="bi bi-heart-pulse-fill"></i> <?= e($marca) ?></a>
+        <?= idioma_selector('ms-auto me-2 d-lg-none') ?>
         <button class="navbar-toggler" data-bs-toggle="collapse" data-bs-target="#nav"><span class="navbar-toggler-icon"></span></button>
         <div class="collapse navbar-collapse" id="nav">
             <ul class="navbar-nav mx-auto align-items-lg-center gap-lg-1">
@@ -83,6 +86,7 @@ track_pageview('publico');
                 <li class="nav-item"><a class="nav-link" href="<?= BASE_URL ?>/portal/login"><i class="bi bi-person-heart"></i> Portal del paciente</a></li>
             </ul>
             <ul class="navbar-nav align-items-lg-center gap-lg-2">
+                <li class="nav-item d-none d-lg-block"><?= idioma_selector() ?></li>
                 <?php if ($logged): ?>
                 <li class="nav-item"><a class="btn btn-primary px-3" href="<?= BASE_URL ?>/dashboard"><i class="bi bi-speedometer2"></i> Ir al panel</a></li>
                 <?php else: ?>
@@ -872,7 +876,7 @@ document.getElementById('lpVideo').addEventListener('hidden.bs.modal', function 
 </script>
 
 <!-- WhatsApp flotante -->
-<?php $waLanding = 'https://wa.me/' . SOPORTE_WHATSAPP . '?text=' . rawurlencode('Hola, quiero ver cómo funcionaría ' . $marca . ' en mi consultorio. ¿Me ayudas?'); ?>
+<?php $waLanding = 'https://wa.me/' . SOPORTE_WHATSAPP . '?text=' . rawurlencode(sprintf(t('Hola, quiero ver cómo funcionaría %s en mi consultorio. ¿Me ayudas?'), $marca)); ?>
 <a href="<?= e($waLanding) ?>" class="lp-wa" target="_blank" rel="noopener"
    aria-label="Escríbenos por WhatsApp" title="Escríbenos por WhatsApp">
     <i class="bi bi-whatsapp"></i>

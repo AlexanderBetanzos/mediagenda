@@ -531,7 +531,7 @@ foreach (cuest_pendientes_paciente($id) as $__cr): ?>
 <?php endif; ?>
 <?php if (!es_veterinaria() && ($faltaId = paciente_faltantes_nom024($p))): ?>
 <div class="alert alert-light border small py-2 d-flex flex-wrap gap-2 align-items-center">
-    <i class="bi bi-person-vcard text-warning"></i> <?= et('Datos de identificación incompletos') ?>: <?= e(implode(', ', $faltaId)) ?>.
+    <i class="bi bi-person-vcard text-warning"></i> <?= et('Datos de identificación incompletos') ?>: <?= e(implode(', ', array_map('t', $faltaId))) ?>.
     <a href="<?= BASE_URL ?>/pacientes/edit?id=<?= $id ?>" class="ms-auto"><?= et('Completar') ?></a>
 </div>
 <?php endif; ?>

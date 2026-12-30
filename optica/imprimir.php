@@ -89,7 +89,7 @@ $acento = color_acento();
             <div class="h5 mb-1"><?= e($t['folio']) ?></div>
             <div class="small"><?= et('Fecha') ?>: <?= fmt_fecha($t['fecha']) ?></div>
             <?php if ($t['fecha_promesa']): ?>
-            <div class="small fw-bold"><?= et('Entrega') ?>: <?= fmt_fecha($t['fecha_promesa']) ?></div>
+            <div class="small fw-bold"><?= (idioma_actual() === 'en' ? 'Delivery' : et('Entrega')) ?>: <?= fmt_fecha($t['fecha_promesa']) ?></div>
             <?php endif; ?>
         </div>
     </div>

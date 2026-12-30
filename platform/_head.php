@@ -93,6 +93,7 @@ if ($esSuper) {
                 <li><a class="dropdown-item<?= $tema === 'auto' ? ' active' : '' ?>" href="#" onclick="setTema('auto');return false"><i class="bi bi-circle-half me-2"></i><?= et('Automático') ?></a></li>
             </ul>
         </div>
+        <?= idioma_selector() ?>
         <div class="dropdown">
             <a href="#" class="d-flex align-items-center text-decoration-none dropdown-toggle" data-bs-toggle="dropdown">
                 <span class="avatar-circle"><?= e($ini) ?></span>

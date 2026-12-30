@@ -844,7 +844,7 @@ $kpis[] = [t('Consultas (mes)'), number_format($consultasMes), 'bi-clipboard2-pu
                     <div class="cal">
                         <div class="cal-mes text-capitalize"><?= e(t($mesesL[(int) date('n')])) ?> <?= date('Y') ?></div>
                         <div class="cal-grid">
-                            <?php foreach ([t('L'), t('M'), t('M'), t('J'), t('V'), t('S'), t('D')] as $dw): ?><span class="cal-dw"><?= e($dw) ?></span><?php endforeach; ?>
+                            <?php foreach ([t('L'), t('M'), idioma_actual() === 'en' ? 'We' : t('M'), t('J'), t('V'), t('S'), t('D')] as $dw): ?><span class="cal-dw"><?= e($dw) ?></span><?php endforeach; ?>
                             <?php for ($k = 0; $k < $offset; $k++): ?><span></span><?php endfor; ?>
                             <?php for ($d = 1; $d <= $diasMes; $d++): $f = date('Y-m-') . str_pad((string) $d, 2, '0', STR_PAD_LEFT); $n = $calMes[$d] ?? 0; ?>
                                 <a href="<?= BASE_URL ?>/citas/index?desde=<?= $f ?>&hasta=<?= $f ?>" class="cal-d<?= $d === $hoyD ? ' hoy' : '' ?><?= $n ? ' con' : '' ?><?= $d < $hoyD ? ' pasado' : '' ?>"

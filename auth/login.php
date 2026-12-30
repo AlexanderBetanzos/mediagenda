@@ -158,8 +158,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 <a href="<?= BASE_URL ?>/ayuda" class="small text-decoration-none"><i class="bi bi-book"></i> <?= et('Centro de ayuda') ?></a>
                 <div class="mt-2">
                     <a href="<?= BASE_URL ?>/index" class="small text-muted">&larr; <?= et('Volver al sitio') ?></a>
-                    <span class="text-muted small mx-1">·</span>
-                    <a href="#" class="small text-muted text-decoration-none" onclick="setLang('<?= idioma_actual() === 'en' ? 'es' : 'en' ?>');return false"><?= idioma_actual() === 'en' ? 'Español' : 'English' ?></a>
                 </div>
             </div>
         </div>
@@ -167,7 +165,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 </div>
 </div>
 <script>
-function setLang(l){ document.cookie = 'lang=' + l + ';path=<?= BASE_URL ?>/;max-age=31536000;samesite=Lax'; location.reload(); }
 document.querySelectorAll('.toggle-pass').forEach(function (btn) {
     btn.addEventListener('click', function () {
         var inp = btn.closest('.input-group').querySelector('input');

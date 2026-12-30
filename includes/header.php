@@ -162,7 +162,7 @@ $bsAttr   = $tema === 'light' ? ' data-bs-theme="light"' : '';
             <div id="clkDate" class="small text-muted text-capitalize"></div>
         </div>
         <div class="dropdown">
-            <a href="#" class="icon-btn dropdown-toggle" data-bs-toggle="dropdown" title="Tema" aria-label="Cambiar tema">
+            <a href="#" class="icon-btn dropdown-toggle" data-bs-toggle="dropdown" title="<?= et('Tema') ?>" aria-label="<?= et('Cambiar tema') ?>">
                 <i class="bi bi-circle-half"></i>
             </a>
             <ul class="dropdown-menu dropdown-menu-end">
@@ -170,12 +170,9 @@ $bsAttr   = $tema === 'light' ? ' data-bs-theme="light"' : '';
                 <li><a class="dropdown-item" href="#" onclick="setTema('light');return false"><i class="bi bi-sun me-2"></i><?= et('Claro') ?></a></li>
                 <li><a class="dropdown-item" href="#" onclick="setTema('dark');return false"><i class="bi bi-moon-stars me-2"></i><?= et('Oscuro') ?></a></li>
                 <li><a class="dropdown-item" href="#" onclick="setTema('auto');return false"><i class="bi bi-circle-half me-2"></i><?= et('Automático') ?></a></li>
-                <li><hr class="dropdown-divider"></li>
-                <li><h6 class="dropdown-header"><?= et('Idioma') ?></h6></li>
-                <li><a class="dropdown-item" href="#" onclick="setIdioma('es');return false">🇲🇽 Español</a></li>
-                <li><a class="dropdown-item" href="#" onclick="setIdioma('en');return false">🇺🇸 English</a></li>
             </ul>
         </div>
+        <?= idioma_selector() ?>
         <?php require_once __DIR__ . '/notificaciones.php'; $__nn = 0; try { $__nn = notif_no_leidas(); } catch (Throwable $e) {} ?>
         <div class="dropdown" id="notifDd">
             <a href="<?= BASE_URL ?>/notificaciones/index" class="icon-btn" data-bs-toggle="dropdown" data-bs-auto-close="outside" title="<?= et('Notificaciones') ?>" aria-label="<?= et('Notificaciones') ?>">

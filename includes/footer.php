@@ -114,7 +114,6 @@ function setTema(pref) {
     if (resolved === 'light') { el.setAttribute('data-bs-theme', 'light'); }
     else { el.removeAttribute('data-bs-theme'); }
 }
-/* Guarda el idioma del usuario y recarga para aplicarlo. */
 /* ── Ayuda: modal flotante de los "?" y centro de ayuda (de Khronos) ── */
 (function () {
     var AYUDA = <?= json_encode(ayuda_textos(), JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG) ?>;
@@ -202,10 +201,6 @@ function setTema(pref) {
     });
 })();
 
-function setIdioma(lang) {
-    document.cookie = 'lang=' + lang + ';path=<?= BASE_URL ?>/;max-age=31536000;samesite=Lax';
-    location.reload();
-}
 /* Reloj del topbar (hora + fecha), localizado al idioma activo (estilo GymOS). */
 (function () {
     var t = document.getElementById('clkTime'), d = document.getElementById('clkDate');

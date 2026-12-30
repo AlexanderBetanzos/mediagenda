@@ -74,7 +74,7 @@ $logo   = $pac ? cfg('marca_logo') : '';
 $slug   = $clin['slug'] ?? '';
 ?>
 <!doctype html>
-<html lang="es">
+<html lang="<?= e(idioma_actual()) ?>">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -86,6 +86,7 @@ $slug   = $clin['slug'] ?? '';
     <style>:root { --brand: <?= $acento ?>; --brand-dark: color-mix(in srgb, <?= $acento ?> 78%, #000); }</style>
 </head>
 <body>
+<?= idioma_selector('', true) ?>
 <div class="login-wrap">
     <div class="card shadow login-card">
         <div class="card-body p-4 p-sm-5">

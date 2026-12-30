@@ -99,7 +99,7 @@ include __DIR__ . '/../includes/header.php';
                 <th><?= et('Paciente') ?></th>
                 <th><?= et('Graduación') ?></th>
                 <th><?= et('Armazón / Mica') ?></th>
-                <th><?= et('Entrega') ?></th>
+                <th><?= (idioma_actual() === 'en' ? 'Delivery' : et('Entrega')) ?></th>
                 <th class="text-end"><?= et('Total') ?></th>
                 <th class="text-end"><?= et('Saldo') ?></th>
                 <th><?= et('Estado') ?></th>

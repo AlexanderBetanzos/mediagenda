@@ -20,13 +20,15 @@ $marca = marca_nombre();
 tenant_override(null, true);
 $logged = is_logged_in();
 track_pageview('publico');
+require_once __DIR__ . '/includes/idioma_html.php';
+idioma_html_inicio($marca);
 
 $registro = BASE_URL . '/auth/registro?giro=' . rawurlencode($E['giro']);
 $wa = 'https://wa.me/' . SOPORTE_WHATSAPP . '?text=' . rawurlencode('Hola, quiero ver cómo funcionaría ' . $marca . ' para mi consultorio (' . $E['nombre'] . ').');
 $desde = '$' . number_format(min(array_column(planes_mp(), 'precio')), 0);
 ?>
 <!doctype html>
-<html lang="es">
+<html lang="<?= e(idioma_actual()) ?>">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -64,6 +66,7 @@ $desde = '$' . number_format(min(array_column(planes_mp(), 'precio')), 0);
         <div class="ms-auto d-flex gap-2 align-items-center">
             <a class="nav-link d-none d-md-inline" href="#funciones">Funciones</a>
             <a class="nav-link d-none d-md-inline" href="#planes">Planes</a>
+            <?= idioma_selector() ?>
             <?php if ($logged): ?><a class="es-btn es-fill py-2" href="<?= BASE_URL ?>/dashboard">Ir al panel</a>
             <?php else: ?><a class="nav-link" href="<?= BASE_URL ?>/auth/login">Iniciar sesión</a>
             <a class="es-btn es-fill py-2" href="<?= e($registro) ?>">Prueba gratis</a><?php endif; ?>

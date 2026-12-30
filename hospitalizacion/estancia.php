@@ -244,7 +244,7 @@ include __DIR__ . '/../includes/header.php';
         <div class="d-flex flex-wrap align-items-center gap-2">
             <h1 class="h4 mb-0"><?= e($e['nombre'] . ' ' . $e['apellidos']) ?></h1>
             <?php if ($e['cama']): ?><span class="badge text-bg-primary"><?= et(es_veterinaria() ? 'Jaula' : 'Cama') ?> <?= e($e['cama']) ?></span><?php endif; ?>
-            <span class="badge <?= $activa ? 'text-bg-warning' : 'text-bg-success' ?>"><?= $activa ? et('Hospitalizado') : et('Alta') ?></span>
+            <span class="badge <?= $activa ? 'text-bg-warning' : 'text-bg-success' ?>"><?= $activa ? et('Hospitalizado') : (idioma_actual() === 'en' ? 'Discharge' : et('Alta')) ?></span>
         </div>
         <div class="small text-muted mt-1">
             <?= et('Ingreso') ?> <?= fmt_fecha($e['ingreso']) ?> <?= date('H:i', strtotime($e['ingreso'])) ?> · <?= e(hosp_tiempo($e['ingreso'], $activa ? null : $e['alta_en'])) ?>
@@ -272,7 +272,7 @@ include __DIR__ . '/../includes/header.php';
 </div></div>
 
 <?php if (!$activa && $e['alta_notas']): ?>
-<div class="alert alert-success"><b><?= et('Alta') ?> <?= fmt_fecha($e['alta_en']) ?>:</b> <?= nl2br(e($e['alta_notas'])) ?></div>
+<div class="alert alert-success"><b><?= (idioma_actual() === 'en' ? 'Discharge' : et('Alta')) ?> <?= fmt_fecha($e['alta_en']) ?>:</b> <?= nl2br(e($e['alta_notas'])) ?></div>
 <?php endif; ?>
 
 <?php if ($activa): ?>

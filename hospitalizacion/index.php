@@ -223,7 +223,7 @@ include __DIR__ . '/../includes/header.php';
 <?php if ($altas): ?>
 <h2 class="h6 mt-4 mb-2 text-muted"><?= et('Altas recientes') ?></h2>
 <div class="card"><div class="table-responsive"><table class="table table-hover align-middle mb-0">
-    <thead><tr><th><?= et('Paciente') ?></th><th><?= et('Ingreso') ?></th><th><?= et('Alta') ?></th><th><?= et('Estancia') ?></th><th></th></tr></thead>
+    <thead><tr><th><?= et('Paciente') ?></th><th><?= et('Ingreso') ?></th><th><?= idioma_actual() === 'en' ? 'Discharge' : et('Alta') ?></th><th><?= et('Estancia') ?></th><th></th></tr></thead>
     <tbody><?php foreach ($altas as $e): ?>
         <tr><td><?= e($e['nombre'] . ' ' . $e['apellidos']) ?></td><td class="small"><?= fmt_fecha($e['ingreso']) ?></td><td class="small"><?= fmt_fecha($e['alta_en']) ?></td>
             <td class="small"><?= e(hosp_tiempo($e['ingreso'], $e['alta_en'])) ?></td>

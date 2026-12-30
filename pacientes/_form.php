@@ -543,7 +543,7 @@ html.app-dark .pf-bar { background: rgba(30,30,36,.85); }
         if (!f) return '';
         var n = new Date(f), h = new Date(), a = h.getFullYear() - n.getFullYear();
         if (h < new Date(h.getFullYear(), n.getMonth(), n.getDate())) a--;
-        return a >= 0 ? a + (a === 1 ? ' año' : ' años') : '';
+        return a >= 0 ? a + (<?= json_encode(idioma_actual() === 'en') ?> ? (a === 1 ? ' year' : ' years') : (a === 1 ? ' año' : ' años')) : '';
     }
     function pinta() {
         var nm = vet ? q('nombre') : (q('nombre') + ' ' + q('apellidos')).trim();

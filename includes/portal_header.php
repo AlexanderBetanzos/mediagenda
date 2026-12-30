@@ -25,7 +25,7 @@ try {
 $ini = mb_strtoupper(mb_substr((string) ($pac['nombre'] ?? ''), 0, 1) . mb_substr((string) ($pac['apellidos'] ?? ''), 0, 1));
 ?>
 <!doctype html>
-<html lang="es" class="app-light" data-bs-theme="light">
+<html lang="<?= e(idioma_actual()) ?>" class="app-light" data-bs-theme="light">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -57,7 +57,8 @@ $ini = mb_strtoupper(mb_substr((string) ($pac['nombre'] ?? ''), 0, 1) . mb_subst
             <a href="<?= BASE_URL . $url ?>" class="<?= $portalActivo === $k ? 'on' : '' ?>"><i class="bi <?= $ic ?>"></i> <?= e($lbl) ?></a>
             <?php endforeach; ?>
         </nav>
-        <div class="ms-auto dropdown">
+        <?= idioma_selector('ms-auto') ?>
+        <div class="dropdown">
             <button class="pt-yo" data-bs-toggle="dropdown" aria-label="<?= et('Mi cuenta') ?>"><span><?= e($ini) ?></span><b class="d-none d-sm-inline"><?= e($pac['nombre'] ?? '') ?></b><i class="bi bi-chevron-down small"></i></button>
             <ul class="dropdown-menu dropdown-menu-end shadow-sm">
                 <li><span class="dropdown-item-text small text-muted"><?= e(($pac['nombre'] ?? '') . ' ' . ($pac['apellidos'] ?? '')) ?></span></li>

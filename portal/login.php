@@ -62,21 +62,21 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && !csrf_valido()) {
                 (int) $encontrado['consultorio_id'], ['nombre' => $encontrado['nombre'] . ' ' . $encontrado['apellidos']]);
         redirect('/portal/index');
     }
-    $error = 'Correo o contraseña incorrectos.';
+    $error = t('Correo o contraseña incorrectos.');
 }
 
 /* Marca a mostrar: la de la clínica si vino por slug, si no la del producto. */
-$marca  = $clin ? marca_nombre() : 'Portal del paciente';
+$marca  = $clin ? marca_nombre() : t('Portal del paciente');
 $acento = $clin ? color_acento() : '#2563eb';   // sin clínica: el color del producto
 $logo   = $clin ? cfg('marca_logo') : '';
 $volver = $clin ? BASE_URL . '/c/' . rawurlencode($slug) : BASE_URL . '/';
 ?>
 <!doctype html>
-<html lang="es">
+<html lang="<?= e(idioma_actual()) ?>">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title><?= e($marca) ?> · Portal del paciente</title>
+    <title><?= e($marca) ?> · <?= et('Portal del paciente') ?></title>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
@@ -96,7 +96,7 @@ $volver = $clin ? BASE_URL . '/c/' . rawurlencode($slug) : BASE_URL . '/';
                     <div class="display-5 text-brand"><i class="bi bi-person-heart"></i></div>
                 <?php endif; ?>
                 <h1 class="h4 mt-3 mb-0"><?= e($marca) ?></h1>
-                <p class="text-muted small mb-0"><?= $clin ? 'Portal del paciente · consulta tus citas, recetas y estudios.' : 'Consulta tus citas, recetas y estudios.' ?></p>
+                <p class="text-muted small mb-0"><?= et($clin ? 'Portal del paciente · consulta tus citas, recetas y estudios.' : 'Consulta tus citas, recetas y estudios.') ?></p>
             </div>
 
             <?php if ($aviso): ?><div class="alert alert-warning py-2"><?= e($aviso) ?></div><?php endif; ?>
@@ -106,27 +106,27 @@ $volver = $clin ? BASE_URL . '/c/' . rawurlencode($slug) : BASE_URL . '/';
                 <?= csrf_field() ?>
                 <?php if ($clin): ?><input type="hidden" name="c" value="<?= e($slug) ?>"><?php endif; ?>
                 <div class="mb-3">
-                    <label class="form-label">Correo electrónico</label>
+                    <label class="form-label"><?= et('Correo electrónico') ?></label>
                     <div class="input-group">
                         <span class="input-group-text"><i class="bi bi-envelope"></i></span>
                         <input type="email" name="email" class="form-control" required autofocus value="<?= e($_POST['email'] ?? '') ?>">
                     </div>
                 </div>
                 <div class="mb-4">
-                    <label class="form-label">Contraseña</label>
+                    <label class="form-label"><?= et('Contraseña') ?></label>
                     <div class="input-group">
                         <span class="input-group-text"><i class="bi bi-lock"></i></span>
                         <input type="password" name="password" class="form-control" required>
-                        <button class="btn btn-outline-secondary toggle-pass" type="button" tabindex="-1" aria-label="Mostrar u ocultar contraseña"><i class="bi bi-eye"></i></button>
+                        <button class="btn btn-outline-secondary toggle-pass" type="button" tabindex="-1" aria-label="<?= et('Mostrar u ocultar contraseña') ?>"><i class="bi bi-eye"></i></button>
                     </div>
                 </div>
-                <button class="btn btn-primary w-100 py-2"><i class="bi bi-box-arrow-in-right"></i> Entrar</button>
+                <button class="btn btn-primary w-100 py-2"><i class="bi bi-box-arrow-in-right"></i> <?= et('Entrar') ?></button>
             </form>
             <div class="text-center mt-4 small">
-                <a href="<?= e($volver) ?>" class="text-muted text-decoration-none"><i class="bi bi-arrow-left"></i> <?= $clin ? 'Volver al sitio' : 'Volver al inicio' ?></a>
+                <a href="<?= e($volver) ?>" class="text-muted text-decoration-none"><i class="bi bi-arrow-left"></i> <?= et($clin ? 'Volver al sitio' : 'Volver al inicio') ?></a>
             </div>
             <div class="text-center mt-2 small text-muted">
-                ¿No tienes acceso? Pídelo en tu consultorio.
+                <?= et('¿No tienes acceso? Pídelo en tu consultorio.') ?>
             </div>
         </div>
     </div>

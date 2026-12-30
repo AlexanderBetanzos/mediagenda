@@ -124,6 +124,7 @@ $agendarUrl = BASE_URL . '/agenda/reservar?c=' . rawurlencode($slugPub);
             <?php endif; ?>
             <?= e($marca) ?>
         </a>
+        <?= idioma_selector('ms-auto me-2 d-lg-none') ?>
         <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#pubnav">
             <span class="navbar-toggler-icon"></span>
         </button>
@@ -136,6 +137,7 @@ $agendarUrl = BASE_URL . '/agenda/reservar?c=' . rawurlencode($slugPub);
                 <?php endforeach; ?>
             </ul>
             <ul class="navbar-nav align-items-lg-center gap-lg-2">
+                <li class="nav-item d-none d-lg-block"><?= idioma_selector() ?></li>
                 <?php if (cfg('telefono')): ?>
                 <li class="nav-item d-none d-lg-block">
                     <a class="nav-link" href="tel:<?= e(preg_replace('/\s+/', '', cfg('telefono'))) ?>"><i class="bi bi-telephone"></i> <?= e(cfg('telefono')) ?></a>

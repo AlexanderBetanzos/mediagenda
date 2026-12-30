@@ -53,7 +53,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 }
 ?>
 <!doctype html>
-<html lang="es" class="app-dark">
+<html lang="<?= e(idioma_actual()) ?>" class="app-dark">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -70,6 +70,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     </style>
 </head>
 <body>
+<?= idioma_selector('', true) ?>
 <div class="card plat-card">
     <div class="card-body p-4 p-sm-5">
         <div class="text-center mb-4">

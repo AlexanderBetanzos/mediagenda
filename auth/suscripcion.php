@@ -57,6 +57,7 @@ $conPago = mp_configurado();
     <?= meta_pixel_head(false) ?>
 </head>
 <body class="bg-body-tertiary">
+<?= idioma_selector('', true) ?>
 <div class="container py-5" style="max-width:900px">
     <?php if ($tieneAcceso): ?>
     <!-- Ya cuenta con membresía / prueba vigente -->

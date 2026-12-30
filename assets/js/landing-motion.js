@@ -65,7 +65,7 @@
         var flip = document.querySelector('.lp-flip'), toast = document.querySelector('.lp-toast');
         if (flip) {
             setTimeout(function () {
-                flip.textContent = 'Confirmada';
+                flip.textContent = (document.documentElement.lang === 'en' ? 'Confirmed' : 'Confirmada');
                 flip.classList.remove('bg-secondary');
                 flip.classList.add('bg-info', 'is-pop');
                 if (toast) {

@@ -33,3 +33,4 @@ $puntos = $authModo === 'portal'
         <div class="auth-pie"><i class="bi bi-lock-fill"></i> <?= et('La conexión viaja cifrada (HTTPS).') ?></div>
     </div>
 </aside>
+<?= idioma_selector('', true) ?>

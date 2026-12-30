@@ -25,11 +25,11 @@ $desde = '$' . number_format(min(array_column(planes_mp(), 'precio')), 0);
 $paw = '<svg viewBox="0 0 64 64" aria-hidden="true"><ellipse cx="32" cy="42" rx="14" ry="12"/><ellipse cx="14" cy="26" rx="6" ry="8"/><ellipse cx="26" cy="16" rx="6" ry="8"/><ellipse cx="38" cy="16" rx="6" ry="8"/><ellipse cx="50" cy="26" rx="6" ry="8"/></svg>';
 ?>
 <!doctype html>
-<html lang="es">
+<html lang="<?= e(idioma_actual()) ?>">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Software veterinario en línea · <?= e($marca) ?></title>
+    <title><?= et('Software veterinario en línea') ?> · <?= e($marca) ?></title>
     <meta name="description" content="Software para veterinarias: expediente de cada mascota, cartilla de vacunas con recordatorios al tutor, agenda, cobros e inventario. En la nube y en español. Prueba 15 días gratis, sin tarjeta.">
     <link rel="canonical" href="<?= e(url_absoluta('/veterinarias')) ?>">
     <meta property="og:title" content="Software veterinario · <?= e($marca) ?>">
@@ -153,6 +153,7 @@ html.motion .vt-dia.is-in .vt-paso-ic { transform: none; opacity: 1; }
         <div class="ms-auto d-flex gap-2 align-items-center">
             <a class="nav-link d-none d-md-inline" href="#funciones"><?= et('Funciones') ?></a>
             <a class="nav-link d-none d-md-inline" href="#planes"><?= et('Planes') ?></a>
+            <?= idioma_selector() ?>
             <?php if ($logged): ?><a class="vt-btn vt-btn-fill py-2" href="<?= BASE_URL ?>/dashboard"><?= et('Ir al panel') ?></a>
             <?php else: ?><a class="nav-link" href="<?= BASE_URL ?>/auth/login"><?= et('Iniciar sesión') ?></a>
             <a class="vt-btn vt-btn-fill py-2" href="<?= e($registro) ?>"><?= et('Prueba gratis') ?></a><?php endif; ?>

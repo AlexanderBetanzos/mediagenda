@@ -406,6 +406,27 @@ function t(string $texto): string
 /** Escapa y traduce en un solo paso (para imprimir en HTML). */
 function et(string $texto): string { return e(t($texto)); }
 
+/**
+ * Selector de idioma ES | EN (guarda la cookie 'lang' y recarga). No depende de
+ * ningún script de la página, así que sirve en cualquier pantalla.
+ * $flotante: fijo arriba a la derecha (login, registro y demás accesos).
+ */
+function idioma_selector(string $clase = '', bool $flotante = false): string
+{
+    $act  = idioma_actual();
+    $html = '<span class="idioma-sel d-inline-flex ' . e($clase) . '" role="group" aria-label="Idioma / Language" translate="no" style="gap:2px;padding:2px;'
+          . 'border:1px solid rgba(127,127,127,.35);border-radius:999px;font-size:.78rem;font-weight:700;line-height:1;white-space:nowrap;'
+          . ($flotante ? 'position:fixed;top:14px;right:14px;z-index:1040;background:var(--bs-body-bg,#fff);' : '') . '">';
+    foreach (['es' => ['ES', 'Español'], 'en' => ['EN', 'English']] as $k => [$corto, $nombre]) {
+        $on = $k === $act;
+        $html .= '<button type="button" lang="' . $k . '" title="' . $nombre . '" aria-label="' . $nombre . '" aria-pressed="' . ($on ? 'true' : 'false') . '"'
+               . ' onclick="document.cookie=\'lang=' . $k . ';path=' . e(BASE_URL) . '/;max-age=31536000;samesite=Lax\';location.replace(location.pathname+location.search)"'
+               . ' style="border:0;border-radius:999px;padding:6px 10px;font:inherit;cursor:pointer;'
+               . ($on ? 'background:var(--brand,#2563eb);color:var(--on-brand,#fff)' : 'background:transparent;color:inherit') . '">' . $corto . '</button>';
+    }
+    return $html . '</span>';
+}
+
 require_once __DIR__ . '/abonos.php';  // pagos parciales: saldo por cobrar
 require_once __DIR__ . '/giros.php';   // interfaz por giro (vocabulario y accesos)
 require_once __DIR__ . '/giro_kits.php';   // contenido propio de cada giro (plantillas, servicios, consentimientos)
@@ -1179,9 +1200,10 @@ function fmt_hora(?string $h): string
     return $t ? date('H:i', $t) : e($h);
 }
 
-/** Devuelve la fecha de hoy en español, ej: "jueves, 18 de junio de 2026". */
+/** Fecha de hoy en el idioma activo: "jueves, 18 de junio de 2026" / "Thursday, June 18, 2026". */
 function fecha_hoy_larga(): string
 {
+    if (idioma_actual() === 'en') return date('l, F j, Y');
     $dias  = ['domingo','lunes','martes','miércoles','jueves','viernes','sábado'];
     $meses = ['','enero','febrero','marzo','abril','mayo','junio','julio','agosto',
               'septiembre','octubre','noviembre','diciembre'];
@@ -1195,7 +1217,7 @@ function edad(?string $fnac): string
     if (!$fnac) return '—';
     try {
         $d = new DateTime($fnac);
-        return (new DateTime())->diff($d)->y . ' años';
+        return (new DateTime())->diff($d)->y . (idioma_actual() === 'en' ? ' years' : ' años');
     } catch (Exception $e) {
         return '—';
     }
@@ -2653,7 +2675,7 @@ function documento_resolver(string $cuerpo, array $paciente, ?array $medico = nu
 
     $mapa = [
         '{paciente}'     => trim(($paciente['nombre'] ?? '') . ' ' . ($paciente['apellidos'] ?? '')),
-        '{edad}'         => edad($paciente['fecha_nacimiento'] ?? null),
+        '{edad}'         => str_replace(' years', ' años', edad($paciente['fecha_nacimiento'] ?? null)),  // el documento está en español
         '{sexo}'         => $sexo,
         '{fecha}'        => fecha_larga(),
         '{diagnostico}'  => $diagnostico ?: '—',
