@@ -237,7 +237,7 @@ include __DIR__ . '/../includes/header.php';
     var f = document.getElementById('ccForm');
     var efectivo = <?= json_encode(round((float) $pend['porMetodo']['efectivo'], 2)) ?>;
     var egresos  = <?= json_encode(round((float) $pend['egresos'], 2)) ?>;
-    var money = function (v) { return '$' + Number(v).toLocaleString('es-MX', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); };
+    var money = function (v) { return fmtMoneda(v); };
     var val = function (n) { var x = parseFloat(f.elements[n].value); return isNaN(x) ? 0 : x; };
     function calc() {
         var esp = Math.round((val('fondo_inicial') + efectivo - val('retiros') - egresos) * 100) / 100;

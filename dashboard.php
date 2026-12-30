@@ -1496,7 +1496,7 @@ html.app-light .welcome-banner {
     var grid    = isLight ? 'rgba(15,39,71,.07)' : 'rgba(255,255,255,.07)';
     var tipBg   = isLight ? '#ffffff' : '#14161d';
     var PALETTE = [brand, '#60a5fa', '#ffd60a', '#38bdf8', '#22c55e', '#a78bfa', '#ef4444', '#3b82f6', '#14b8a6', '#ec4899'];
-    var moneyFmt = function (v) { return '$' + Number(v).toLocaleString('es-MX'); };
+    var moneyFmt = function (v) { return fmtMoneda(v, 0); };
     Chart.defaults.color = tick;
     Chart.defaults.font.family = getComputedStyle(document.documentElement).getPropertyValue('--font-ui').trim();
 

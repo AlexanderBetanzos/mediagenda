@@ -75,7 +75,16 @@ function agenda_pago_apartar(int $citaId, float $monto): void
 function agenda_liberar_vencidas(?int $tid = null): int
 {
     asegurar_agenda_pago();
-    $w = $tid ? ' AND c.consultorio_id = ' . (int) $tid : '';
+    if (!$tid) {
+        // Sin consultorio (cron): uno por uno, porque pago_vence está en la hora de cada quien.
+        $previo = tenant_override(); $n = 0;
+        $ids = db()->query("SELECT DISTINCT consultorio_id FROM citas WHERE pago_requerido = 1 AND pago_estado = 'pendiente' AND estado = 'programada'")->fetchAll(PDO::FETCH_COLUMN);
+        foreach ($ids as $id) { tenant_forzar((int) $id); $n += agenda_liberar_vencidas((int) $id); }
+        $previo === null ? tenant_override(null, true) : tenant_override($previo);
+        tenant(true); cfg_all(true); modulos_activos(true); aplicar_zona_horaria();
+        return $n;
+    }
+    $w = ' AND c.consultorio_id = ' . $tid;
     $st = db()->query("SELECT c.id, c.consultorio_id FROM citas c WHERE c.pago_requerido = 1 AND c.pago_estado = 'pendiente'
                        AND c.estado = 'programada' AND c.pago_vence < '" . date('Y-m-d H:i:s') . "'$w LIMIT 500");
     $n = 0;

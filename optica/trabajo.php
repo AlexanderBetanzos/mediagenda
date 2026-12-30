@@ -343,7 +343,7 @@ include __DIR__ . '/../includes/header.php';
     var mica    = document.getElementById('selMica');
 
     function money(n) {
-        return '$' + Number(n).toLocaleString('es-MX', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+        return fmtMoneda(n);
     }
 
     function totales() {

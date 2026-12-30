@@ -293,7 +293,6 @@ include __DIR__ . '/../includes/header.php';
 (function () {
     var tbody  = document.getElementById('items');
     var sel    = document.getElementById('selCatalogo');
-    var moneda = '$';   // igual que fmt_money() en el servidor
 
     /* Los valores vienen del catálogo (texto libre que teclea el consultorio),
        así que se asignan por .value y nunca se interpolan en HTML: si un
@@ -343,7 +342,7 @@ include __DIR__ . '/../includes/header.php';
         var suma = 0;
         tbody.querySelectorAll('.precio').forEach(function (i) { suma += parseFloat(i.value) || 0; });
         document.getElementById('total').textContent =
-            moneda + suma.toLocaleString('es-MX', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+            fmtMoneda(suma);
     }
 
     if (sel) sel.addEventListener('change', function () {

@@ -140,7 +140,9 @@ function mp_tenant_public_key():   string { return (string) cfg('mp_public_key',
 /** ¿El consultorio puede cobrar en línea a sus pacientes? */
 function mp_tenant_habilitado(): bool
 {
+    // Mercado Pago solo cobra en estas monedas; en otra, el link fallaría al pagar.
     return cfg('mp_pago_habilitado', '0') === '1'
+        && in_array(moneda(), ['MXN', 'ARS', 'BRL', 'CLP', 'COP', 'PEN', 'UYU', 'USD'], true)
         && mp_tenant_access_token() !== ''
         && mp_tenant_public_key()   !== '';
 }
@@ -439,7 +441,7 @@ function mp_notificar_activacion(int $cid, string $plan, ?string $proximo): void
             'Nuevo pago: ' . ($con['nombre'] ?? '#' . $cid) . ' activó el plan ' . ($p['nombre'] ?? $plan),
             '¡Un consultorio activó su suscripción!',
             ['Consultorio' => $con['nombre'] ?? '#' . $cid, 'Correo' => $con['email'] ?? '',
-             'Plan' => ($p['nombre'] ?? $plan) . (isset($p['precio']) ? ' · ' . fmt_money($p['precio']) . '/mes' : ''),
+             'Plan' => ($p['nombre'] ?? $plan) . (isset($p['precio']) ? ' · ' . fmt_money($p['precio'], 'MXN') . '/mes' : ''),
              'Próximo cobro' => $proximo ? fmt_fecha($proximo) : ''],
             'Nuevo pago'
         );

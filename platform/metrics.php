@@ -169,9 +169,9 @@ include __DIR__ . '/_head.php';
 <div class="row g-3 mb-4">
     <?php
     $kpis = [
-        [et('MRR (ingreso mensual)'), fmt_money($mrr),      '#22c55e'],
-        [et('ARR (anualizado)'),      fmt_money($arr),      'var(--brand)'],
-        [et('ARPU (por consultorio)'),fmt_money($arpa),     '#38bdf8'],
+        [et('MRR (ingreso mensual)'), fmt_money($mrr, 'MXN'),      '#22c55e'],
+        [et('ARR (anualizado)'),      fmt_money($arr, 'MXN'),      'var(--brand)'],
+        [et('ARPU (por consultorio)'),fmt_money($arpa, 'MXN'),     '#38bdf8'],
         [et('Churn (suspendidos)'),   $churnRate . '%',     '#ef4444'],
         [et('GMV del mes'),           fmt_money($gmvMonth), '#a78bfa'],
         [et('Conversión prueba→pago'),$convRate . '%',      '#3b82f6'],
@@ -214,7 +214,7 @@ include __DIR__ . '/_head.php';
         <div class="card-body">
             <?php if (!$mrrByPlan): ?><p class="text-muted small mb-0"><?= et('Sin consultorios activos aún.') ?></p>
             <?php else: foreach ($mrrByPlan as $k => $v): $pct = $mrr > 0 ? round($v / $mrr * 100) : 0; ?>
-                <div class="d-flex justify-content-between small"><span><?= e($planNombre[$k] ?? $k) ?></span><strong><?= fmt_money($v) ?> <span class="text-muted">(<?= $pct ?>%)</span></strong></div>
+                <div class="d-flex justify-content-between small"><span><?= e($planNombre[$k] ?? $k) ?></span><strong><?= fmt_money($v, 'MXN') ?> <span class="text-muted">(<?= $pct ?>%)</span></strong></div>
                 <div class="progress my-1" style="height:6px"><div class="progress-bar" style="width:<?= $pct ?>%;background:var(--brand)"></div></div>
             <?php endforeach; endif; ?>
         </div>

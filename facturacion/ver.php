@@ -160,7 +160,7 @@ document.addEventListener('DOMContentLoaded', function () {
             <form action="<?= BASE_URL ?>/facturacion/abono" method="post">
                 <?= csrf_field() ?><input type="hidden" name="id" value="<?= $id ?>">
                 <label class="form-label small fw-semibold"><?= et('Monto') ?></label>
-                <div class="input-group mb-2"><span class="input-group-text">$</span>
+                <div class="input-group mb-2"><span class="input-group-text"><?= e(trim(moneda_info()['simbolo'])) ?></span>
                     <input type="number" name="monto" id="abMonto" class="form-control form-control-lg" step="0.01" min="0.01" max="<?= $saldo ?>" value="<?= $saldo ?>" required></div>
                 <div class="d-flex gap-1 mb-3">
                     <button type="button" class="btn btn-sm btn-outline-secondary flex-fill" data-m="<?= $saldo ?>"><?= et('Todo el saldo') ?></button>

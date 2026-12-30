@@ -102,8 +102,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['accion'] ?? '') === 'reser
 
     if ($nombre === '' || $apellidos === '' || $tel === '' || $email === '') {
         $agError = t('Necesitamos tu nombre, apellidos, teléfono y correo.');
-    } elseif (strlen($tel) !== 10) {
-        $agError = t('El teléfono debe tener exactamente 10 dígitos (solo números).');
+    } elseif (!tel_valido($tel)) {
+        $agError = tel_error();
     } elseif (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
         $agError = t('Escribe un correo válido: ahí te enviamos la confirmación y tu acceso al portal.');
     } elseif (!agenda_hora_disponible($agMedId, $agFecha, $hora, $duracion) || !$agHuecoValido($agMedId, $agFecha, $hora)) {

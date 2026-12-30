@@ -124,6 +124,15 @@ $bsAttr   = $tema === 'light' ? ' data-bs-theme="light"' : '';
     });
     addEventListener('appinstalled', function () { var it = document.getElementById('pwaItem'); if (it) it.hidden = true; });
     </script>
+    <?php /* Dinero en JS, igual que fmt_money(): la moneda es la del consultorio. */ ?>
+    <script>
+    window.APP_MONEDA = <?= json_encode(moneda_info(), JSON_UNESCAPED_UNICODE) ?>;
+    window.fmtMoneda = function (v, minDec) {
+        var n = Number(v) || 0, d = APP_MONEDA.dec;
+        if (d === 0 && Math.abs(n - Math.round(n)) >= 0.005) d = 2;
+        return APP_MONEDA.simbolo + n.toLocaleString('en-US', { minimumFractionDigits: minDec === undefined ? d : Math.min(minDec, d), maximumFractionDigits: d });
+    };
+    </script>
     <script>if ('serviceWorker' in navigator) addEventListener('load', function () { navigator.serviceWorker.register('<?= BASE_URL ?>/sw.js', { scope: '<?= BASE_URL ?>/' }).catch(function () {}); });</script>
 </head>
 <body class="ui-glass ui-clean">

@@ -31,11 +31,11 @@ $eco = function ($linea) { echo $linea . "\n"; };
 $cadaHora = $cli ? in_array('--cada-hora', $argv ?? [], true) : !empty($_GET['cada_hora']);
 $hora = (int) date('G');
 
-if (!$cadaHora || ($hora >= 9 && $hora < 21)) {
-    $r = recordatorios_enviar(null, $eco);
-    echo "Total: {$r['procesadas']} citas procesadas, {$r['correos']} correos, "
-       . "{$r['whatsapp']} WhatsApp (mañana = {$r['fecha']})\n";
-}
+// Con el cron horario, el horario de avisos (9:00 a 20:59) se revisa consultorio
+// por consultorio, en su propia hora.
+$r = recordatorios_enviar(null, $eco, $cadaHora);
+echo "Total: {$r['procesadas']} citas procesadas, {$r['correos']} correos, "
+   . "{$r['whatsapp']} WhatsApp (mañana = {$r['fecha']})\n";
 if ($cadaHora) {
     $r2 = recordatorios_2h($eco);
     echo "2 horas antes: {$r2['procesadas']} citas, {$r2['correos']} correos, {$r2['whatsapp']} WhatsApp\n";
@@ -46,13 +46,11 @@ try { require_once __DIR__ . '/../includes/agenda_pago.php'; $lib = agenda_liber
 catch (Throwable $e) { echo 'Liberar citas: ' . $e->getMessage() . "\n"; }
 
 // --- Encuestas de satisfacción (X horas después de cada consulta atendida) ---
-if (!$cadaHora || ($hora >= 9 && $hora < 21)) {
-    try {
-        require_once __DIR__ . '/../includes/encuestas.php';
-        $en = encuestas_enviar($eco);
-        echo "Encuestas: {$en['enviadas']} ({$en['correos']} correos, {$en['whatsapp']} WhatsApp)\n";
-    } catch (Throwable $e) { echo 'Encuestas: ' . $e->getMessage() . "\n"; }
-}
+try {
+    require_once __DIR__ . '/../includes/encuestas.php';
+    $en = encuestas_enviar($eco, $cadaHora);
+    echo "Encuestas: {$en['enviadas']} ({$en['correos']} correos, {$en['whatsapp']} WhatsApp)\n";
+} catch (Throwable $e) { echo 'Encuestas: ' . $e->getMessage() . "\n"; }
 
 // --- SGSI: bitácora sellada y respaldo diario verificado ---
 try {

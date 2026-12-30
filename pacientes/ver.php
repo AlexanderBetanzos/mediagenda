@@ -1484,7 +1484,7 @@ foreach (cuest_pendientes_paciente($id) as $__cr): ?>
             <div class="modal-header text-white" style="background:#075e54;border:0">
                 <div>
                     <div class="fw-bold"><i class="bi bi-whatsapp"></i> <?= e($p['nombre'] . ' ' . $p['apellidos']) ?></div>
-                    <div class="small" style="opacity:.8"><?= $waDig !== '' ? '+' . e((strlen($waDig) === 10 ? '52 ' : '') . $waDig) : e(t('Sin teléfono: no se puede enviar')) ?> · <?= et('vista previa') ?></div>
+                    <div class="small" style="opacity:.8"><?= $waDig !== '' ? '+' . e(tel_e164($p['telefono'])) : e(t('Sin teléfono: no se puede enviar')) ?> · <?= et('vista previa') ?></div>
                 </div>
                 <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="<?= e(t('Cerrar')) ?>"></button>
             </div>

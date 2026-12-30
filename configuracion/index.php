@@ -5,18 +5,12 @@ require_once __DIR__ . '/../includes/whatsapp.php';
 require_role('admin');
 
 $temas = ['dark' => 'Oscuro', 'light' => 'Claro', 'auto' => 'Automático (según el sistema)'];
-$zonas = [
-    'America/Mexico_City', 'America/Tijuana', 'America/Cancun', 'America/Monterrey',
-    'America/Bogota', 'America/Lima', 'America/Santiago', 'America/Buenos_Aires',
-    'America/New_York', 'America/Los_Angeles', 'Europe/Madrid', 'UTC',
-];
 $formatos = [
     'd/m/Y' => 'dd/mm/aaaa  (31/12/2026)',
     'm/d/Y' => 'mm/dd/aaaa  (12/31/2026)',
     'Y-m-d' => 'aaaa-mm-dd  (2026-12-31)',
     'd M Y' => 'dd Mmm aaaa (31 Dec 2026)',
 ];
-$monedas = ['MXN', 'USD', 'EUR', 'COP', 'ARS', 'CLP', 'PEN'];
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     verify_csrf();
@@ -45,6 +39,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $giroNuevo = (string) ($_POST['giro'] ?? giro_actual());
     if (!isset(giros_lista()[$giroNuevo])) $giroNuevo = giro_actual();
 
+    $regional = regional_de_post($_POST, pais_actual());
+
     guardar_cfg([
         // Interfaz (giro): vocabulario, accesos y campos del expediente
         'giro'          => $giroNuevo,
@@ -69,8 +65,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         'rfc'           => trim($_POST['rfc'] ?? ''),
         'clues'         => strtoupper(preg_replace('/[^A-Za-z0-9]/', '', (string) ($_POST['clues'] ?? ''))),
         // Regional
-        'moneda'        => in_array($_POST['moneda'] ?? '', $monedas, true) ? $_POST['moneda'] : 'MXN',
-        'zona_horaria'  => in_array($_POST['zona_horaria'] ?? '', $zonas, true) ? $_POST['zona_horaria'] : 'America/Mexico_City',
+        'pais'          => $regional['pais'],
+        'moneda'        => $regional['moneda'],
+        'zona_horaria'  => $regional['zona_horaria'],
         'formato_fecha' => isset($formatos[$_POST['formato_fecha'] ?? '']) ? $_POST['formato_fecha'] : 'd/m/Y',
         'idioma_default' => in_array($_POST['idioma_default'] ?? '', ['es','en'], true) ? $_POST['idioma_default'] : 'es',
         // Recordatorios / WhatsApp
@@ -360,22 +357,7 @@ include __DIR__ . '/../includes/header.php';
     <div class="card mb-4">
         <div class="card-header fw-semibold"><i class="bi bi-globe-americas text-brand"></i> <?= et('Regional') ?></div>
         <div class="card-body row g-3">
-            <div class="col-md-4">
-                <label class="form-label"><?= et('Moneda') ?></label>
-                <select name="moneda" class="form-select">
-                    <?php foreach ($monedas as $m): ?>
-                        <option value="<?= $m ?>" <?= moneda() === $m ? 'selected' : '' ?>><?= $m ?></option>
-                    <?php endforeach; ?>
-                </select>
-            </div>
-            <div class="col-md-4">
-                <label class="form-label"><?= et('Zona horaria') ?></label>
-                <select name="zona_horaria" class="form-select">
-                    <?php foreach ($zonas as $z): ?>
-                        <option value="<?= $z ?>" <?= cfg('zona_horaria', 'America/Mexico_City') === $z ? 'selected' : '' ?>><?= $z ?></option>
-                    <?php endforeach; ?>
-                </select>
-            </div>
+            <?= regional_campos(['pais' => pais_actual(), 'moneda' => moneda(), 'zona_horaria' => (string) cfg('zona_horaria', 'America/Mexico_City')], 'col-md-6') ?>
             <div class="col-md-4">
                 <label class="form-label"><?= et('Formato de fecha') ?></label>
                 <select name="formato_fecha" class="form-select">
@@ -472,7 +454,7 @@ include __DIR__ . '/../includes/header.php';
                 <div class="col-md-4">
                     <label class="form-label"><?= et('Costo de la cita') ?></label>
                     <div class="input-group">
-                        <span class="input-group-text">$</span>
+                        <span class="input-group-text"><?= e(trim(moneda_info()['simbolo'])) ?></span>
                         <input type="number" min="0" step="0.01" name="agenda_online_precio" class="form-control"
                                value="<?= e(cfg('agenda_online_precio', '0')) ?>">
                     </div>
@@ -556,7 +538,7 @@ include __DIR__ . '/../includes/header.php';
                     <span class="input-group-text">+</span>
                     <input type="text" name="pais_lada" class="form-control" value="<?= e(cfg('pais_lada', '52')) ?>" maxlength="4" placeholder="52">
                 </div>
-                <div class="form-text"><?= et('Se antepone a teléfonos locales (México = 52).') ?></div>
+                <div class="form-text"><?= et('Se antepone a teléfonos locales. Cambia sola al elegir otro país.') ?></div>
             </div>
             <div class="col-12">
                 <label class="form-label"><?= et('Plantilla del mensaje') ?></label>

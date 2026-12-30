@@ -168,6 +168,11 @@ return [
 
     // Configuración / Usuarios
     'Apariencia'=>'Appearance','Marca'=>'Brand','Datos del consultorio'=>'Clinic details',
+    // País, moneda y zona horaria
+    'País' => 'Country',
+    'De tu país' => 'In your country',
+    'Se antepone a teléfonos locales. Cambia sola al elegir otro país.' => 'Added in front of local phone numbers. It updates when you choose another country.',
+    'Con esto se muestran tus precios y tus horarios. Puedes cambiarlo en Configuración. Tu suscripción se cobra en pesos mexicanos (MXN).' => 'Used to show your prices and schedules. You can change it in Settings. Your subscription is billed in Mexican pesos (MXN).',
     'Regional'=>'Regional','Moneda'=>'Currency','Zona horaria'=>'Time zone','Formato de fecha'=>'Date format',
     'Idioma por defecto'=>'Default language','Guardar configuración'=>'Save settings',
     'Recordatorios automáticos'=>'Automatic reminders','Rol'=>'Role','Especialidad'=>'Specialty',

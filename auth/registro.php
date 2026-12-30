@@ -21,6 +21,7 @@ $pagar     = !$conPrueba;                              // Básico/Clínica = pag
 
 $error = '';
 $f = ['consultorio' => '', 'nombre' => '', 'email' => '', 'telefono' => ''];
+$regional = regional_de_post($_POST);   // país, moneda y zona horaria
 // Interfaz (giro): ?giro=veterinaria preselecciona desde un anuncio o la landing.
 $giro = (string) ($_POST['giro'] ?? $_GET['giro'] ?? 'medico');
 if (!isset(giros_lista()[$giro])) $giro = 'medico';
@@ -106,9 +107,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     'marca_nombre'   => $f['consultorio'],
                     'tema_default'   => 'light',
                     'color_acento'   => '#2563eb',
-                    'moneda'         => 'MXN',
-                    'zona_horaria'   => 'America/Mexico_City',
-                    'formato_fecha'  => 'd/m/Y',
+                    'pais'           => $regional['pais'],
+                    'moneda'         => $regional['moneda'],
+                    'zona_horaria'   => $regional['zona_horaria'],
+                    'pais_lada'      => pais_info($regional['pais'])['lada'],
+                    'formato_fecha'  => $regional['pais'] === 'US' ? 'm/d/Y' : 'd/m/Y',
+                    'idioma_default' => idioma_actual(),
                     'plan_preferido' => $plan,   // plan elegido (Profesional por defecto)
                     'giro'           => $giro,   // interfaz: médica, dental, veterinaria…
                 ]);
@@ -127,6 +131,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                         'Responsable' => $f['nombre'],
                         'Correo'      => $f['email'],
                         'Teléfono'    => $f['telefono'],
+                        'País'        => paises_datos()['paises'][$regional['pais']][0] . ' · ' . $regional['moneda'],
                         'Plan'        => $planNom . ($pagar ? ' · va a pagar' : ' · prueba de ' . trial_dias_oferta() . ' días'),
                         'Interfaz'    => giros_lista()[$giro]['nombre'],
                         'Página'      => url_absoluta('/c/' . $slug),
@@ -257,6 +262,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                                value="<?= e($f['telefono']) ?>" placeholder="Ej. 55 1234 5678">
                     </div>
                     <div class="form-text"><?= et('Lo usamos para contactarte sobre tu cuenta y tu plan.') ?></div>
+                </div>
+                <div class="row g-2 mb-3">
+                    <?= regional_campos($regional, 'col-sm-6', $_SERVER['REQUEST_METHOD'] !== 'POST') ?>
+                    <div class="col-12 form-text"><?= et('Con esto se muestran tus precios y tus horarios. Puedes cambiarlo en Configuración. Tu suscripción se cobra en pesos mexicanos (MXN).') ?></div>
                 </div>
                 <div class="row g-2 mb-4">
                     <div class="col-sm-6">

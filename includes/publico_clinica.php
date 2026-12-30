@@ -72,8 +72,7 @@ $anios = max(0, (int) floor((time() - strtotime($con['creado_en'] ?? 'now')) / 3
 $wa = '';
 $waNum = cfg('whatsapp') ?: $tel;
 if ($waNum) {
-    $num = preg_replace('/\D+/', '', $waNum);
-    if (strlen($num) <= 10) $num = cfg('pais_lada', '52') . $num;
+    $num = tel_e164($waNum);
     $wa = 'https://wa.me/' . $num . '?text=' . rawurlencode(t('Hola') . ', ' . t('me interesa información de') . ' ' . $marca . '.');
 }
 

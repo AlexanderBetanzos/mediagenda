@@ -212,7 +212,7 @@ body.ui-glass .pf-card, body.ui-glass .pf-sec { background: var(--g-glass-2, #ff
 
 <script>
 let idx = 1;
-const money = n => '$' + (Number(n)||0).toLocaleString('en-US', {minimumFractionDigits:2, maximumFractionDigits:2});
+const money = n => fmtMoneda(n);
 
 function recalc() {
     let subtotal = 0;

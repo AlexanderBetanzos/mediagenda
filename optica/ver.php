@@ -286,7 +286,7 @@ include __DIR__ . '/../includes/header.php';
                 <input type="hidden" name="accion" value="abono">
                 <label class="form-label"><?= et('Registrar abono') ?></label>
                 <div class="input-group input-group-sm">
-                    <span class="input-group-text">$</span>
+                    <span class="input-group-text"><?= e(trim(moneda_info()['simbolo'])) ?></span>
                     <input type="number" step="0.01" min="0.01" max="<?= e((string) $saldo) ?>"
                            name="monto" class="form-control" value="<?= e(number_format($saldo, 2, '.', '')) ?>" required>
                     <button class="btn btn-primary"><i class="bi bi-check-lg"></i> <?= et('Abonar') ?></button>

@@ -39,7 +39,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $rec->execute([(int) $con['id'], $ip]);
     if ((int) $rec->fetchColumn() >= 5) $err = t('Recibimos varias solicitudes desde aquí. Si es urgente, llámanos o escríbenos por WhatsApp.');
     elseif ($solic === '' || $pacNom === '') $err = t('Necesitamos tu nombre y el de la persona que necesita atención.');
-    elseif (strlen($tel) < 10) $err = t('Escribe un teléfono de 10 dígitos para poder contactarte.');
+    elseif (lada_actual() === '52' ? strlen($tel) < 10 : !tel_valido($tel)) $err = lada_actual() === '52' ? t('Escribe un teléfono de 10 dígitos para poder contactarte.') : tel_error();
     elseif ($email !== '' && !filter_var($email, FILTER_VALIDATE_EMAIL)) $err = t('Revisa tu correo.');
     elseif (empty($_POST['acepto'])) $err = t('Acepta el aviso de privacidad para continuar.');
 
@@ -87,8 +87,7 @@ $tel = cfg('telefono');
 $waNum = cfg('whatsapp') ?: $tel;
 $wa = '';
 if ($waNum) {
-    $n = preg_replace('/\D+/', '', $waNum);
-    if (strlen($n) <= 10) $n = cfg('pais_lada', '52') . $n;
+    $n = tel_e164($waNum);
     $wa = 'https://wa.me/' . $n;
 }
 $titulo = t('Solicitar atención');

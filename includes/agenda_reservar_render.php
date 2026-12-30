@@ -166,9 +166,7 @@ $agAccion = $agAccion ?? '';
                 <div class="col-sm-6">
                     <label class="form-label small fw-semibold"><?= et('Teléfono') ?> *</label>
                     <input name="telefono" type="tel" class="form-control" required
-                           inputmode="numeric" maxlength="10" minlength="10" pattern="[0-9]{10}"
-                           oninput="this.value=this.value.replace(/\D/g,'').slice(0,10)"
-                           title="<?= e(t('Ingresa 10 dígitos, solo números')) ?>"
+                           <?= tel_atributos() ?>
                            value="<?= e($_POST['telefono'] ?? '') ?>">
                 </div>
                 <div class="col-sm-6">

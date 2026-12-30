@@ -328,7 +328,7 @@ function celda_caras(int $i, string $seleccionadas): string
             'precio' => (float) $s['precio'], 'diente' => (int) $s['aplica_diente'],
         ], $catalogo), JSON_UNESCAPED_UNICODE) ?>
     };
-    var money = n => '$' + (Number(n) || 0).toLocaleString('en-US', {minimumFractionDigits: 2, maximumFractionDigits: 2});
+    var money = n => fmtMoneda(n);
 
     function recalc() {
         var subtotal = 0;

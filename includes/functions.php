@@ -46,6 +46,7 @@ function tenant_forzar(int $id): void
     tenant(true);
     cfg_all(true);
     modulos_activos(true);
+    aplicar_zona_horaria();
 }
 
 /** Getter/setter del override de tenant. Sin argumento, solo consulta. */
@@ -433,8 +434,10 @@ require_once __DIR__ . '/giro_kits.php';   // contenido propio de cada giro (pla
 require_once __DIR__ . '/fisioterapia.php';   // historia clínica, notas SOAP y planes de ejercicio
 require_once __DIR__ . '/psiquiatria.php';   // examen mental, riesgo suicida, escalas y psicofármacos
 
-// Aplica la zona horaria configurada (si la tabla ya existe).
-date_default_timezone_set(cfg('zona_horaria', 'America/Mexico_City'));
+require_once __DIR__ . '/paises.php';   // país, moneda, zona horaria y teléfonos
+
+// PHP y MySQL en la hora del consultorio.
+aplicar_zona_horaria();
 
 /* --------------------------------------------------------------------
  *  Salida segura / utilidades
@@ -555,6 +558,9 @@ function auditoria_sellar(int $cid, int $max = 20000): int
 {
     if (!asegurar_auditoria_sello()) return 0;
     $pdo = db();
+    // El sello incluye la fecha: siempre se lee en la misma hora (CDMX), sin
+    // importar la zona del consultorio, o la cadena parecería alterada.
+    $hora = db_hora('-06:00');
     $lock = 'aud_sello_' . $cid;
     $pdo->query('SELECT GET_LOCK(' . $pdo->quote($lock) . ', 10)');
     try {
@@ -572,6 +578,7 @@ function auditoria_sellar(int $cid, int $max = 20000): int
         return $n;
     } finally {
         $pdo->query('SELECT RELEASE_LOCK(' . $pdo->quote($lock) . ')');
+        db_hora($hora);
     }
 }
 
@@ -580,8 +587,10 @@ function auditoria_verificar(int $cid): array
 {
     if (!asegurar_auditoria_sello()) return ['ok' => true, 'total' => 0, 'roto' => null];
     $w = $cid ? 'consultorio_id = ' . $cid : '(consultorio_id IS NULL OR consultorio_id = 0)';
+    $hora = db_hora('-06:00');   // misma hora con la que se selló
     $st = db()->query("SELECT id, consultorio_id, usuario_id, usuario_nombre, accion, entidad, entidad_id, detalle, ip, creado_en, sello, sello_prev
                        FROM auditoria WHERE $w AND sello IS NOT NULL ORDER BY id");
+    db_hora($hora);
     $prev = str_repeat('0', 64); $n = 0;
     while ($r = $st->fetch()) {
         if ($r['sello_prev'] !== $prev || !hash_equals($r['sello'], hash('sha256', $prev . '|' . auditoria_canon($r)))) {
@@ -1249,10 +1258,17 @@ function fmt_estatura($v): string
     return $v < 3 ? rtrim(rtrim(number_format($v, 2, '.', ''), '0'), '.') . ' m' : rtrim(rtrim(number_format($v, 1, '.', ''), '0'), '.') . ' cm';
 }
 
-/** Formatea un número como dinero, ej: $1,250.00. */
-function fmt_money($n): string
+/**
+ * Formatea un número como dinero en la moneda del consultorio, ej: $1,250.00 o
+ * €1,250.00. $moneda fija otra (lo que cobra la plataforma va en 'MXN').
+ * Las monedas sin centavos solo muestran decimales si el monto los trae.
+ */
+function fmt_money($n, ?string $moneda = null): string
 {
-    return '$' . number_format((float) $n, 2);
+    $m = moneda_info($moneda);
+    $n = (float) $n;
+    $dec = $m['dec'] === 0 && abs($n - round($n)) >= 0.005 ? 2 : $m['dec'];
+    return $m['simbolo'] . number_format($n, $dec);
 }
 
 /** Tamaño legible de un archivo en bytes, ej: 1.2 MB. */
@@ -1837,11 +1853,15 @@ function paciente_campos_identificacion(array $post): array
 function tel_e164(?string $tel): string
 {
     $d = preg_replace('/\D/', '', (string) $tel);
-    if ($d === '') return '';
+    // Con "+" o "00" ya trae su lada, sea del país que sea.
+    $internacional = (bool) preg_match('/^\s*\(?\s*(\+|00)/', (string) $tel);
     $d = ltrim($d, '0');
-    $lada = preg_replace('/\D/', '', cfg('pais_lada', '52')) ?: '52';
-    // Si parece un número local (<= 10 dígitos), anteponemos la lada del país.
-    if (strlen($d) <= 10) { $d = $lada . $d; }
+    if ($d === '' || $internacional) return $d;
+    $lada = lada_actual();
+    $max  = tel_max_local($lada);
+    if (strlen($d) > $max && strncmp($d, $lada, strlen($lada)) === 0) return $d;
+    // Si parece un número local, anteponemos la lada del país.
+    if (strlen($d) <= max(10, $max)) { $d = $lada . $d; }
     return $d;
 }
 

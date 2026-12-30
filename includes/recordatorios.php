@@ -16,11 +16,13 @@ require_once __DIR__ . '/whatsapp.php';
  * Corre los recordatorios de un día.
  *
  * @param string|null $fecha   Y-m-d; null = mañana.
+ * @param bool $soloDeDia      Salta los consultorios donde ahora no son entre 9:00 y 20:59.
  * @param callable|null $echo  Recibe cada línea de progreso (para el CLI). Opcional.
  * @return array{fecha:string,procesadas:int,correos:int,whatsapp:int,detalle:array}
  */
-function recordatorios_enviar(?string $fecha = null, ?callable $echo = null): array
+function recordatorios_enviar(?string $fecha = null, ?callable $echo = null, bool $soloDeDia = false): array
 {
+    $fija  = $fecha;   // null = "mañana" según la hora de cada consultorio
     $fecha = $fecha ?: date('Y-m-d', strtotime('+1 day'));
     $log   = $echo ?: function () {};
 
@@ -35,9 +37,11 @@ function recordatorios_enviar(?string $fecha = null, ?callable $echo = null): ar
     foreach ($consultorios as $cid) {
         $cid = (int) $cid;
         $_SESSION['usuario'] = ['consultorio_id' => $cid];
-        cfg_all(true);
+        cfg_all(true); aplicar_zona_horaria();
 
         if (cfg('recordatorio_auto', '1') !== '1') continue;
+        if ($soloDeDia && !es_hora_de_avisar()) continue;
+        $dia = $fija ?: date('Y-m-d', strtotime('+1 day'));
 
         $st = db()->prepare(
             "SELECT c.id, c.fecha, c.hora, p.nombre, p.apellidos, p.email, p.telefono, u.nombre AS med_nombre
@@ -47,7 +51,7 @@ function recordatorios_enviar(?string $fecha = null, ?callable $echo = null): ar
              WHERE c.consultorio_id = ? AND c.fecha = ?
                AND c.estado IN ('programada','confirmada') AND c.recordatorio_en IS NULL"
         );
-        $st->execute([$cid, $fecha]);
+        $st->execute([$cid, $dia]);
         $citas = $st->fetchAll();
 
         // Vacunas que tocan en los próximos 3 días (corre aunque no haya citas).
@@ -88,7 +92,7 @@ function recordatorios_enviar(?string $fecha = null, ?callable $echo = null): ar
     // Restaura la sesión de quien disparó el envío.
     if ($sesionPrevia === null) unset($_SESSION['usuario']);
     else                        $_SESSION['usuario'] = $sesionPrevia;
-    cfg_all(true);
+    cfg_all(true); aplicar_zona_horaria();
 
     return ['fecha' => $fecha, 'procesadas' => $totProc, 'correos' => $totMail,
             'whatsapp' => $totWa, 'vacunas' => $totVac ?? 0, 'detalle' => $detalle];
@@ -107,16 +111,16 @@ function recordatorios_2h(?callable $echo = null): array
         db()->exec('ALTER TABLE citas ADD recordatorio2_en DATETIME NULL');
     }
     $sesionPrevia = $_SESSION['usuario'] ?? null;
-    $desde = date('H:i:s', strtotime('+60 minutes'));
-    $hasta = date('H:i:s', strtotime('+180 minutes'));
     $tot = ['procesadas' => 0, 'correos' => 0, 'whatsapp' => 0];
-    if ($desde > $hasta) return $tot;   // cerca de medianoche: no hay ventana del mismo día
 
     foreach (db()->query('SELECT id FROM consultorios')->fetchAll(PDO::FETCH_COLUMN) as $cid) {
         $cid = (int) $cid;
         $_SESSION['usuario'] = ['consultorio_id' => $cid];
-        cfg_all(true);
+        cfg_all(true); aplicar_zona_horaria();
         if (cfg('recordatorio_2h', '0') !== '1') continue;
+        $desde = date('H:i:s', strtotime('+60 minutes'));
+        $hasta = date('H:i:s', strtotime('+180 minutes'));
+        if ($desde > $hasta) continue;   // cerca de medianoche: no hay ventana del mismo día
 
         $st = db()->prepare(
             "SELECT c.id, c.fecha, c.hora, p.nombre, p.apellidos, p.email, p.telefono, u.nombre AS med_nombre
@@ -153,6 +157,6 @@ function recordatorios_2h(?callable $echo = null): array
     }
     if ($sesionPrevia === null) unset($_SESSION['usuario']);
     else                        $_SESSION['usuario'] = $sesionPrevia;
-    cfg_all(true);
+    cfg_all(true); aplicar_zona_horaria();
     return $tot;
 }

@@ -162,7 +162,7 @@ include __DIR__ . '/_head.php';
     // El socio ve las mismas KPIs, calculadas solo sobre sus consultorios.
     $kpis = [
         [et('Consultorios'), (string) $tot['total'],       'bi-buildings',      'var(--brand)'],
-        [et('MRR estimado'), fmt_money($mrr),              'bi-graph-up-arrow', '#22c55e'],
+        [et('MRR estimado'), fmt_money($mrr, 'MXN'),              'bi-graph-up-arrow', '#22c55e'],
         [et('Activos'),      $tot['social'] ? $tot['activa'] . ' (' . $tot['social'] . ' ' . t('sin costo') . ')' : (string) $tot['activa'], 'bi-check-circle', '#22c55e'],
         [et('En prueba'),    (string) $tot['trial'],        'bi-stopwatch',      '#6366f1'],
         [et('Suspendidos'),  (string) $tot['suspendida'],   'bi-pause-circle',   '#ef4444'],

@@ -50,7 +50,7 @@ function encuesta_es_alerta(array $r): bool
  * Envía las encuestas pendientes de TODOS los consultorios (cron horario).
  * Ventana: citas atendidas entre hace 3 días y hace N horas.
  */
-function encuestas_enviar(?callable $echo = null): array
+function encuestas_enviar(?callable $echo = null, bool $soloDeDia = false): array
 {
     $log = $echo ?: function () {};
     asegurar_encuestas();
@@ -59,8 +59,9 @@ function encuestas_enviar(?callable $echo = null): array
     foreach (db()->query('SELECT id FROM consultorios')->fetchAll(PDO::FETCH_COLUMN) as $cid) {
         $cid = (int) $cid;
         $_SESSION['usuario'] = ['consultorio_id' => $cid];
-        cfg_all(true);
+        cfg_all(true); aplicar_zona_horaria();
         if (cfg('encuesta_auto', '1') !== '1') continue;
+        if ($soloDeDia && !es_hora_de_avisar()) continue;
         $horas = max(1, min(48, (int) cfg('encuesta_horas', '2')));
         $limite = date('Y-m-d H:i:s', time() - $horas * 3600);
         $st = db()->prepare(
@@ -93,6 +94,7 @@ function encuestas_enviar(?callable $echo = null): array
         if ($n) { $log("consultorio $cid: $n encuestas"); $tot['enviadas'] += $n; }
     }
     if ($sesionPrevia === null) unset($_SESSION['usuario']); else $_SESSION['usuario'] = $sesionPrevia;
+    cfg_all(true); aplicar_zona_horaria();
     return $tot;
 }
 

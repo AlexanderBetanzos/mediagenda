@@ -29,7 +29,9 @@ function reset_usuario(string $token): ?array
     asegurar_resets();
     $st = db()->prepare('SELECT r.id reset_id, u.* FROM password_resets r JOIN usuarios u ON u.id = r.usuario_id
                          WHERE r.token_hash = ? AND r.usado_en IS NULL AND r.expira > NOW() AND u.activo = 1');
+    $hora = db_hora('-06:00');   // la caducidad se guardó en esta hora
     $st->execute([hash('sha256', $token)]);
+    db_hora($hora);
     return $st->fetch() ?: null;
 }
 

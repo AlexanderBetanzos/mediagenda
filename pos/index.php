@@ -228,7 +228,7 @@ include __DIR__ . '/../includes/header.php';
 <script>
 (function () {
     var cart = [];   // {id, desc, precio, cant}
-    var moneda = function (v) { return '$' + Number(v).toLocaleString('es-MX', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); };
+    var moneda = function (v) { return fmtMoneda(v); };
     var $cart = document.getElementById('cart'), $empty = document.getElementById('cartEmpty');
     var $total = document.getElementById('total'), $cobrar = document.getElementById('cobrar'), $form = document.getElementById('posForm');
 

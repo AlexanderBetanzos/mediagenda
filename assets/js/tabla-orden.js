@@ -35,6 +35,9 @@
 
     /** "$1,199.00" / "12.5%" / "1,234" -> número. null si no lo es. */
     function comoNumero(s) {
+        // Símbolos con letras o fuera de la lista de abajo (S/, R$, Bs, ₡…).
+        var sim = (typeof window !== 'undefined' && window.APP_MONEDA && window.APP_MONEDA.simbolo.trim()) || '';
+        if (sim && s.indexOf(sim) >= 0) s = s.replace(sim, '');
         if (!/^[\s$€£%+\-\d.,]+$/.test(s) || !/\d/.test(s)) return null;
         // number_format() imprime la coma como separador de miles y el punto
         // como decimal ("1,199.00"): quitar las comas es lo correcto aquí.
