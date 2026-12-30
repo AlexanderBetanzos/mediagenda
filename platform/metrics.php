@@ -6,7 +6,7 @@
  * top consultorios, pruebas por vencer y consultorios en riesgo.
  */
 require_once __DIR__ . '/../includes/functions.php';
-require_once __DIR__ . '/../includes/mercadopago.php';
+require_once __DIR__ . '/../includes/stripe.php';
 require_platform();
 
 $pdo = db();
@@ -32,11 +32,13 @@ foreach ($planes as $k => $p) { $precio[$k] = (float) $p['precio']; $planNombre[
 
 /* Cartera + MRR */
 $byStatus = ['activa' => 0, 'trial' => 0, 'suspendida' => 0, 'expirada' => 0];
-$mrr = 0.0; $mrrByPlan = [];
+$mrr = 0.0; $mrrUsd = 0.0; $nUsd = 0; $mrrByPlan = [];   // Stripe va en dólares, aparte
 foreach ($consultorios as $c) {
     $st = $c['estado'] ?? '';
     $byStatus[$st] = ($byStatus[$st] ?? 0) + 1;
-    if ($st === 'activa') {
+    if ($st === 'activa' && es_sub_stripe($c['mp_suscripcion_id'] ?? '')) {
+        $mrrUsd += stripe_precio((string) $c['plan']); $nUsd++;
+    } elseif ($st === 'activa') {
         $p = $precio[$c['plan']] ?? 0;
         $mrr += $p;
         $mrrByPlan[$c['plan']] = ($mrrByPlan[$c['plan']] ?? 0) + $p;
@@ -44,7 +46,7 @@ foreach ($consultorios as $c) {
 }
 $totalCons = count($consultorios);
 $arr  = $mrr * 12;
-$arpa = $byStatus['activa'] > 0 ? $mrr / $byStatus['activa'] : 0;
+$arpa = $byStatus['activa'] > $nUsd ? $mrr / ($byStatus['activa'] - $nUsd) : 0;
 $churnBase = $byStatus['activa'] + $byStatus['suspendida'];
 $churnRate = $churnBase > 0 ? round($byStatus['suspendida'] / $churnBase * 100, 1) : 0;
 
@@ -169,7 +171,7 @@ include __DIR__ . '/_head.php';
 <div class="row g-3 mb-4">
     <?php
     $kpis = [
-        [et('MRR (ingreso mensual)'), fmt_money($mrr, 'MXN'),      '#22c55e'],
+        [et('MRR (ingreso mensual)'), fmt_money($mrr, 'MXN') . ($mrrUsd > 0 ? ' + ' . fmt_usd($mrrUsd) : ''),      '#22c55e'],
         [et('ARR (anualizado)'),      fmt_money($arr, 'MXN'),      'var(--brand)'],
         [et('ARPU (por consultorio)'),fmt_money($arpa, 'MXN'),     '#38bdf8'],
         [et('Churn (suspendidos)'),   $churnRate . '%',     '#ef4444'],

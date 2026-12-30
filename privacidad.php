@@ -69,7 +69,7 @@ $waTexto     = preg_replace('/^52/', '', $wa);
         <li><strong>Cuenta del consultorio y su personal:</strong> nombre, nombre del consultorio, correo electrónico,
             teléfono, rol en el sistema y contraseña (se guarda cifrada; nadie puede leerla).</li>
         <li><strong>Suscripción:</strong> plan contratado, estado de la membresía y datos del pago. Los datos de la
-            tarjeta los recibe y procesa directamente Mercado Pago; <?= e($marca) ?> nunca los ve ni los guarda.</li>
+            tarjeta los recibe y procesa directamente Mercado Pago (o Stripe, fuera de México); <?= e($marca) ?> nunca los ve ni los guarda.</li>
         <li><strong>Uso y seguridad:</strong> dirección IP, tipo de navegador, páginas visitadas, la página de la que
             vienes y la bitácora de acciones dentro del sistema (quién hizo qué y cuándo).</li>
         <li><strong>Soporte:</strong> lo que nos escribas por correo, WhatsApp o el buzón de comentarios.</li>
@@ -113,7 +113,7 @@ $waTexto     = preg_replace('/^52/', '', $wa);
     <ul>
         <li><strong>Hostinger</strong>: hospedaje del sistema y de la base de datos, y envío de correos. Sus servidores
             pueden estar fuera de México.</li>
-        <li><strong>Mercado Pago</strong>: cobro de la suscripción. Si el consultorio conecta su propia cuenta de
+        <li><strong>Mercado Pago</strong> (en México) y <strong>Stripe</strong> (en los demás países): cobro de la suscripción. Si el consultorio conecta su propia cuenta de
             Mercado Pago para cobrar a sus pacientes, el pago va directo a esa cuenta.</li>
         <li><strong>Anthropic</strong> (IA clínica): solo cuando el médico usa la función de estructurar la consulta
             con IA, se envía el texto que dictó o pegó para devolverlo ordenado en los campos de la consulta.</li>

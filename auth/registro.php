@@ -1,6 +1,6 @@
 <?php
 require_once __DIR__ . '/../includes/functions.php';
-require_once __DIR__ . '/../includes/mercadopago.php';
+require_once __DIR__ . '/../includes/stripe.php';
 require_once __DIR__ . '/../includes/correo.php';
 
 // Si ya hay sesión no se registra un consultorio nuevo: "Contratar ahora" es un
@@ -265,7 +265,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 </div>
                 <div class="row g-2 mb-3">
                     <?= regional_campos($regional, 'col-sm-6', $_SERVER['REQUEST_METHOD'] !== 'POST') ?>
-                    <div class="col-12 form-text"><?= et('Con esto se muestran tus precios y tus horarios. Puedes cambiarlo en Configuración. Tu suscripción se cobra en pesos mexicanos (MXN).') ?></div>
+                    <div class="col-12 form-text"><?= et(stripe_encendido()
+                        ? 'Con esto se muestran tus precios y tus horarios. Puedes cambiarlo en Configuración. Tu suscripción se cobra en pesos en México y en dólares (USD) en los demás países.'
+                        : 'Con esto se muestran tus precios y tus horarios. Puedes cambiarlo en Configuración. Tu suscripción se cobra en pesos mexicanos (MXN).') ?></div>
                 </div>
                 <div class="row g-2 mb-4">
                     <div class="col-sm-6">

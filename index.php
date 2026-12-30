@@ -1,6 +1,6 @@
 <?php
 require_once __DIR__ . '/includes/functions.php';
-require_once __DIR__ . '/includes/mercadopago.php';
+require_once __DIR__ . '/includes/stripe.php';
 require_once __DIR__ . '/includes/ia.php';
 
 // Micrositio por consultorio: igual que GymOS con ?t=slug. La raíz del dominio es
@@ -708,6 +708,12 @@ idioma_html_inicio($marca);
             </div>
             <?php endforeach; ?>
         </div>
+        <?php if (stripe_encendido()):
+            $usd = [];
+            foreach (planes_mp() as $k => $pl) $usd[] = $pl['nombre'] . ' ' . fmt_usd(stripe_precio($k)); ?>
+        <p class="text-center text-muted small mt-4 mb-0"><i class="bi bi-globe-americas"></i>
+            <?= idioma_actual() === 'en' ? 'Outside Mexico you pay in US dollars, per month:' : 'Fuera de México pagas en dólares, al mes:' ?> <strong><?= e(implode(' · ', $usd)) ?></strong></p>
+        <?php endif; ?>
         <!-- Quita-miedos: lo que frena la decisión, respondido antes de que pregunten -->
         <div class="row g-3 text-center mt-4" data-stagger>
             <?php foreach ([

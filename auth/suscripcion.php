@@ -2,7 +2,7 @@
 define('ALLOW_INACTIVE', true);   // esta página es accesible aunque la cuenta esté inactiva
 require_once __DIR__ . '/../includes/functions.php';
 require_login();
-require_once __DIR__ . '/../includes/mercadopago.php';
+require_once __DIR__ . '/../includes/stripe.php';
 
 $t = tenant();
 $estado = $t['estado'] ?? 'trial';
@@ -40,7 +40,7 @@ $planes  = [];
 foreach ($precios as $key => $pl) {
     $planes[] = [$key, $pl['nombre'], $pl['descripcion'], $pl['items'], $pl['destacado']];
 }
-$conPago = mp_configurado();
+$conPago = mp_configurado() || pasarela_tenant() === 'stripe';
 ?>
 <!doctype html>
 <html lang="<?= e(idioma_actual()) ?>" class="app-light" data-bs-theme="light">
@@ -59,6 +59,9 @@ $conPago = mp_configurado();
 <body class="bg-body-tertiary">
 <?= idioma_selector('', true) ?>
 <div class="container py-5" style="max-width:900px">
+    <?php foreach (get_flash() as $f): ?>
+    <div class="alert alert-<?= e($f['tipo']) ?>"><?= e($f['msg']) ?></div>
+    <?php endforeach; ?>
     <?php if ($tieneAcceso): ?>
     <!-- Ya cuenta con membresía / prueba vigente -->
     <div class="text-center py-5">
@@ -99,7 +102,7 @@ $conPago = mp_configurado();
 
     <div class="row g-3 justify-content-center mb-4">
         <?php foreach ($planes as [$key, $nombre, $desc, $items, $feat]):
-            $precio = '$' . number_format($precios[$key]['precio'] ?? 0, 0); ?>
+            $precio = plan_precio_tenant($key, (float) ($precios[$key]['precio'] ?? 0)); ?>
         <div class="col-md-4">
             <div class="card h-100 <?= $feat ? 'border-primary shadow' : '' ?>">
                 <div class="card-body text-center p-4">

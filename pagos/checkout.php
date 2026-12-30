@@ -7,10 +7,36 @@
 define('ALLOW_INACTIVE', true);   // una cuenta bloqueada debe poder pagar
 require_once __DIR__ . '/../includes/functions.php';
 require_login();
-require_once __DIR__ . '/../includes/mercadopago.php';
+require_once __DIR__ . '/../includes/stripe.php';
 
 $plan   = preg_replace('/[^a-z]/', '', (string) ($_GET['plan'] ?? ''));
 $planes = planes_mp();
+
+// Fuera de México se paga en dólares, en la página de Stripe.
+if (pasarela_tenant() === 'stripe') {
+    if (!isset($planes[$plan])) redirect('/pagos/index');
+    $t = tenant() ?? [];
+    $sub = (string) ($t['mp_suscripcion_id'] ?? '');
+    try {
+        if ($sub !== '' && in_array($t['mp_estado'] ?? '', ['authorized', 'past_due'], true)) {
+            flash(t('Ya tienes una suscripción activa.'), 'info');
+            redirect('/pagos/index');
+        }
+        // Canceló pero aún no termina su periodo: mismo plan = se reanuda, sin cobrar otra vez.
+        if (es_sub_stripe($sub) && ($t['mp_estado'] ?? '') === 'cancelled' && ($t['plan'] ?? '') === $plan
+            && in_array(stripe_suscripcion($sub)['status'] ?? '', ['active', 'trialing'], true)) {
+            stripe_cancelar_al_final($sub, false);
+            flash(t('Tu suscripción sigue activa: ya no se cancelará.'));
+            redirect('/pagos/index');
+        }
+        header('Location: ' . stripe_crear_checkout($plan, (string) current_user()['email']));
+        exit;
+    } catch (StripeException $e) {
+        error_log('Stripe checkout: ' . $e->getMessage());
+        flash(t('No se pudo abrir la página de pago. Inténtalo de nuevo o escríbenos.'), 'danger');
+        redirect('/pagos/index');
+    }
+}
 
 // Sin Public Key no se puede renderizar el Brick: caemos al flujo con redirect.
 if (!mp_configurado() || mp_public_key() === '') {

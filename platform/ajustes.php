@@ -8,7 +8,7 @@
  */
 require_once __DIR__ . '/../includes/functions.php';
 require_platform_super();
-require_once __DIR__ . '/../includes/mercadopago.php';
+require_once __DIR__ . '/../includes/stripe.php';
 require_once __DIR__ . '/../includes/correo.php';
 require_once __DIR__ . '/../includes/ia.php';
 require_once __DIR__ . '/../includes/recordatorios.php';
@@ -25,6 +25,7 @@ $actor = ['nombre' => (platform_admin()['nombre'] ?? 'Plataforma') . ' (platafor
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     verify_csrf();
     $accion = (string) ($_POST['accion'] ?? 'guardar');
+    require __DIR__ . '/_stripe_acciones.php';
 
     if ($accion === 'limpiar') {
         guardar_plataforma_cfg(['mp_access_token' => '', 'mp_public_key' => '']);
@@ -403,6 +404,7 @@ include __DIR__ . '/_head.php';
             </div>
         </div>
 
+<?php require __DIR__ . '/_stripe.php'; ?>
 <!-- IA clínica: la llave es NUESTRA y el consumo lo pagamos nosotros -->
         <div class="card mb-4">
             <div class="card-header d-flex justify-content-between align-items-center">

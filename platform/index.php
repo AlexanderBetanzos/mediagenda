@@ -5,7 +5,7 @@
  * activar, suspender, eliminar, impersonar).
  */
 require_once __DIR__ . '/../includes/functions.php';
-require_once __DIR__ . '/../includes/mercadopago.php';
+require_once __DIR__ . '/../includes/stripe.php';
 require_platform();
 
 $pdo = db();
@@ -103,7 +103,7 @@ $consultorios = $pdo->query(
 
 /* ── Resumen + MRR estimado ─────────────────────────────────────────── */
 $tot = ['total' => 0, 'trial' => 0, 'activa' => 0, 'suspendida' => 0, 'expirada' => 0, 'social' => 0];
-$mrr = 0.0;
+$mrr = 0.0; $mrrUsd = 0.0;   // lo de Stripe va en dólares: no se suma a los pesos
 $porPlan = [];
 foreach ($consultorios as $c) {
     $tot['total']++;
@@ -115,7 +115,8 @@ foreach ($consultorios as $c) {
             $porPlan['Programa social'] = ($porPlan['Programa social'] ?? 0) + 1;
             continue;
         }
-        $mrr += $planPrecio[$c['plan']] ?? 0;
+        if (es_sub_stripe($c['mp_suscripcion_id'] ?? '')) $mrrUsd += stripe_precio((string) $c['plan']);
+        else $mrr += $planPrecio[$c['plan']] ?? 0;
         $nom = $planNombre[$c['plan']] ?? ucfirst($c['plan']);
         $porPlan[$nom] = ($porPlan[$nom] ?? 0) + 1;
     }
@@ -162,7 +163,7 @@ include __DIR__ . '/_head.php';
     // El socio ve las mismas KPIs, calculadas solo sobre sus consultorios.
     $kpis = [
         [et('Consultorios'), (string) $tot['total'],       'bi-buildings',      'var(--brand)'],
-        [et('MRR estimado'), fmt_money($mrr, 'MXN'),              'bi-graph-up-arrow', '#22c55e'],
+        [et('MRR estimado'), fmt_money($mrr, 'MXN') . ($mrrUsd > 0 ? ' + ' . fmt_usd($mrrUsd) : ''),              'bi-graph-up-arrow', '#22c55e'],
         [et('Activos'),      $tot['social'] ? $tot['activa'] . ' (' . $tot['social'] . ' ' . t('sin costo') . ')' : (string) $tot['activa'], 'bi-check-circle', '#22c55e'],
         [et('En prueba'),    (string) $tot['trial'],        'bi-stopwatch',      '#6366f1'],
         [et('Suspendidos'),  (string) $tot['suspendida'],   'bi-pause-circle',   '#ef4444'],

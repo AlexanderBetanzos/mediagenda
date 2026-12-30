@@ -1,9 +1,35 @@
 <?php
 require_once __DIR__ . '/../includes/functions.php';
 require_role('admin');
-require_once __DIR__ . '/../includes/mercadopago.php';
+require_once __DIR__ . '/../includes/stripe.php';
 
 $planes = planes_mp();
+
+// Suscripción de Stripe: cancelar, o abrir su página para cambiar tarjeta y ver recibos
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && es_sub_stripe(tenant()['mp_suscripcion_id'] ?? '')) {
+    verify_csrf();
+    $sub = (string) tenant()['mp_suscripcion_id'];
+    try {
+        if (($_POST['accion'] ?? '') === 'portal') {
+            header('Location: ' . stripe_portal_url($sub));
+            exit;
+        }
+        if (($_POST['accion'] ?? '') === 'cancelar') {
+            if ((tenant()['mp_estado'] ?? '') === 'past_due') {
+                // Con un cobro fallido no hay periodo pagado: se termina ya, para que Stripe no reintente la tarjeta.
+                stripe_sincronizar(stripe_request('DELETE', '/v1/subscriptions/' . rawurlencode($sub)));
+                flash(t('Suscripción cancelada.'));
+            } else {
+                stripe_cancelar_al_final($sub, true);
+                flash(t('Suscripción cancelada. Conservas el acceso hasta el final del periodo ya pagado.'));
+            }
+        }
+    } catch (StripeException $e) {
+        error_log('Stripe suscripción: ' . $e->getMessage());
+        flash(t('No se pudo completar. Inténtalo de nuevo o escríbenos.'), 'danger');
+    }
+    redirect('/pagos/index');
+}
 
 // Cancelar suscripción
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['accion'] ?? '') === 'cancelar') {
@@ -27,7 +53,9 @@ $planNombre = $planes[$t['plan'] ?? '']['nombre'] ?? null;
 $mpEstado   = $t['mp_estado'] ?? '';
 $proximo    = $t['proximo_cobro'] ?? null;
 $cancelada  = ($mpEstado === 'cancelled');
-$puedeCancelar = mp_configurado() && !empty($t['mp_suscripcion_id']) && $mpEstado === 'authorized';
+$conStripe  = es_sub_stripe($t['mp_suscripcion_id'] ?? '');
+$puedeCancelar = $conStripe ? in_array($mpEstado, ['authorized', 'past_due'], true)
+    : mp_configurado() && !empty($t['mp_suscripcion_id']) && $mpEstado === 'authorized';
 $dias       = trial_dias_restantes();
 
 $titulo = 'Mi suscripción';
@@ -57,6 +85,16 @@ include __DIR__ . '/../includes/header.php';
                         </div>
                     <?php elseif ($proximo): ?>
                         <p class="text-muted mb-3"><i class="bi bi-calendar-event"></i> Próximo cobro: <strong><?= fmt_fecha($proximo) ?></strong></p>
+                    <?php endif; ?>
+                    <?php if ($conStripe && $mpEstado !== 'terminada' && !es_programa_social($t)): ?>
+                        <?php if ($mpEstado === 'past_due'): ?>
+                            <div class="alert alert-danger"><i class="bi bi-exclamation-triangle"></i> <?= et('No pudimos cobrar tu mensualidad. Actualiza tu tarjeta para no perder el acceso. Si cancelas ahora, el acceso termina de inmediato.') ?></div>
+                        <?php endif; ?>
+                        <form method="post" class="mb-3">
+                            <?= csrf_field() ?>
+                            <input type="hidden" name="accion" value="portal">
+                            <button class="btn btn-outline-primary"><i class="bi bi-credit-card"></i> <?= et('Cambiar tarjeta y ver recibos') ?></button>
+                        </form>
                     <?php endif; ?>
 
                     <?php if (es_programa_social($t)): ?>
@@ -88,7 +126,8 @@ include __DIR__ . '/../includes/header.php';
         </div>
     </div>
 
-    <?php if ($estado !== 'activa' || $cancelada): ?>
+    <?php if (($estado !== 'activa' || $cancelada) && pasarela_tenant() === 'stripe'): include __DIR__ . '/_planes_usd.php';
+    elseif ($estado !== 'activa' || $cancelada): ?>
     <div class="col-lg-5">
         <div class="card">
             <div class="card-header fw-semibold">Planes</div>

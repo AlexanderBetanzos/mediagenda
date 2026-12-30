@@ -351,6 +351,13 @@ function mp_sincronizar(array $pre): ?int
     $estado = $pre['status'] ?? '';
     $pdo = db();
 
+    // Si ya paga con Stripe, los avisos de su suscripción vieja de Mercado Pago no cuentan.
+    if ($estado !== 'authorized') {
+        $st = $pdo->prepare('SELECT mp_suscripcion_id FROM consultorios WHERE id=?');
+        $st->execute([$cid]);
+        if (strncmp((string) $st->fetchColumn(), 'sub_', 4) === 0) return $cid;
+    }
+
     // Estado anterior (para detectar una activación NUEVA y no duplicar correos).
     $prev = $pdo->prepare("SELECT estado FROM consultorios WHERE id=?");
     $prev->execute([$cid]);
@@ -428,7 +435,7 @@ function mp_sincronizar_desde_cobro(string $authorizedPaymentId): ?int
 }
 
 /** Envía el correo de confirmación al admin del consultorio recién activado. */
-function mp_notificar_activacion(int $cid, string $plan, ?string $proximo): void
+function mp_notificar_activacion(int $cid, string $plan, ?string $proximo, ?string $precio = null): void
 {
     require_once __DIR__ . '/correo.php';
     // Al dueño de la plataforma: un consultorio empezó a pagar.
@@ -441,7 +448,7 @@ function mp_notificar_activacion(int $cid, string $plan, ?string $proximo): void
             'Nuevo pago: ' . ($con['nombre'] ?? '#' . $cid) . ' activó el plan ' . ($p['nombre'] ?? $plan),
             '¡Un consultorio activó su suscripción!',
             ['Consultorio' => $con['nombre'] ?? '#' . $cid, 'Correo' => $con['email'] ?? '',
-             'Plan' => ($p['nombre'] ?? $plan) . (isset($p['precio']) ? ' · ' . fmt_money($p['precio'], 'MXN') . '/mes' : ''),
+             'Plan' => ($p['nombre'] ?? $plan) . ($precio !== null ? ' · ' . $precio : (isset($p['precio']) ? ' · ' . fmt_money($p['precio'], 'MXN') . '/mes' : '')),
              'Próximo cobro' => $proximo ? fmt_fecha($proximo) : ''],
             'Nuevo pago'
         );

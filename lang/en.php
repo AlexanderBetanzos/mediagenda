@@ -168,6 +168,19 @@ return [
 
     // Configuración / Usuarios
     'Apariencia'=>'Appearance','Marca'=>'Brand','Datos del consultorio'=>'Clinic details',
+    // Suscripción con Stripe
+    'Suscripción cancelada.' => 'Subscription canceled.',
+    'Precios en dólares (USD). El pago se hace en la página segura de Stripe y se renueva cada mes; cancelas cuando quieras.' => 'Prices in US dollars (USD). You pay on Stripe’s secure page and it renews every month; cancel anytime.',
+    'No pudimos cobrar tu mensualidad. Actualiza tu tarjeta para no perder el acceso. Si cancelas ahora, el acceso termina de inmediato.' => 'We couldn’t charge your monthly fee. Update your card to keep your access. If you cancel now, access ends immediately.',
+    'Cambiar tarjeta y ver recibos' => 'Change card and view receipts',
+    'Ya tienes una suscripción activa.' => 'You already have an active subscription.',
+    'Tu suscripción sigue activa: ya no se cancelará.' => 'Your subscription is still active and will no longer be canceled.',
+    'No se pudo abrir la página de pago. Inténtalo de nuevo o escríbenos.' => 'The payment page could not be opened. Try again or contact us.',
+    'No se pudo completar. Inténtalo de nuevo o escríbenos.' => 'It could not be completed. Try again or contact us.',
+    'Suscripción cancelada. Conservas el acceso hasta el final del periodo ya pagado.' => 'Subscription canceled. You keep access until the end of the period you already paid for.',
+    '¡Pago confirmado! Tu membresía está activa.' => 'Payment confirmed! Your membership is active.',
+    'Estamos confirmando tu pago con Stripe. Tu cuenta se activará sola en unos minutos.' => 'We are confirming your payment with Stripe. Your account will activate on its own in a few minutes.',
+    'Con esto se muestran tus precios y tus horarios. Puedes cambiarlo en Configuración. Tu suscripción se cobra en pesos en México y en dólares (USD) en los demás países.' => 'Used to show your prices and schedules. You can change it in Settings. Your subscription is billed in pesos in Mexico and in US dollars (USD) in every other country.',
     // País, moneda y zona horaria
     'País' => 'Country',
     'De tu país' => 'In your country',
