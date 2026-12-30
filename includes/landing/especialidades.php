@@ -14,7 +14,7 @@ function landing_especialidades(): array
     return [
         'dentistas' => [
             'giro' => 'dental', 'c' => '#0ea5e9', 'cd' => '#0369a1', 'nombre' => 'Dentistas',
-            'title' => 'Software dental en México: odontograma, presupuestos y agenda',
+            'title' => 'Software dental en línea: odontograma, presupuestos y agenda',
             'eyebrow' => 'Software para dentistas',
             'h1' => ['Tu consultorio dental,', 'del odontograma al cobro'],
             'sub' => 'Odontograma por caras con historial, planes de tratamiento con abonos y recordatorios para que tus pacientes vuelvan a su limpieza.',

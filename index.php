@@ -100,7 +100,7 @@ track_pageview('publico');
     <div class="container">
         <div class="row align-items-center g-4 g-lg-5 lp-hero-row">
             <div class="col-lg-6 lp-hero-text">
-                <span class="lp-pill mb-3"><i class="bi bi-patch-check-fill"></i> Hecho para consultorios de México</span>
+                <span class="lp-pill mb-3"><i class="bi bi-globe-americas"></i> Para consultorios y negocios de salud de cualquier país</span>
                 <h1 class="lp-h1 mb-3">Toma el control<br><span class="lp-h1-ac">de tu consultorio</span></h1>
                 <p class="lp-sub mb-4">Protege el expediente de cada paciente, deja que la agenda confirme las citas por ti y cobra sin perseguir pagos. Tú atiendes; <?= e($marca) ?> se encarga del resto.</p>
                 <div class="d-flex flex-wrap gap-2 mb-4">
@@ -851,7 +851,7 @@ track_pageview('publico');
         <hr class="border-secondary my-4">
         <div class="d-flex flex-wrap justify-content-between align-items-center small">
             <span>&copy; <?= date('Y') ?> <?= e($marca) ?> · Todos los derechos reservados</span>
-            <span>Hecho para consultorios de México 🇲🇽</span>
+            <span>Para consultorios y negocios de salud de cualquier país 🌎</span>
         </div>
     </div>
 </footer>

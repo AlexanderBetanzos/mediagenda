@@ -30,13 +30,13 @@
     <div class="container">
         <div class="text-center mb-5" data-reveal>
             <span class="lp-eyebrow">Receta médica</span>
-            <h2 class="section-title">El marco normativo detrás de cada receta</h2>
-            <p class="text-muted mx-auto" style="max-width:640px">Las normas que rigen la receta en México y los datos que MediOS pone en cada una para que la emitas completa.</p>
+            <h2 class="section-title">Lo que respalda cada receta</h2>
+            <p class="text-muted mx-auto" style="max-width:640px">Los datos que MediOS pone en cada receta para que la emitas completa y, si ejerces en México, las normas que la rigen.</p>
         </div>
         <div class="row g-4">
             <div class="col-lg-6" data-reveal="left">
                 <div class="lp-norma-card">
-                    <h3><i class="bi bi-bank"></i> Marco normativo aplicable</h3>
+                    <h3><i class="bi bi-bank"></i> Si ejerces en México</h3>
                     <ul>
                         <li><i class="bi bi-dot"></i><span><b>Ley General de Salud</b>, art. 28 Bis (quién puede recetar) y art. 226 (clasifica los medicamentos en seis grupos para su venta y suministro).</span></li>
                         <li><i class="bi bi-dot"></i><span><b>Reglamento de Insumos para la Salud</b>, arts. 29 y 30: datos del médico, fecha, firma, y medicamento con dosis, frecuencia y duración.</span></li>

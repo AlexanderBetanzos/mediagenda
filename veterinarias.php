@@ -29,7 +29,7 @@ $paw = '<svg viewBox="0 0 64 64" aria-hidden="true"><ellipse cx="32" cy="42" rx=
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Software veterinario en México · <?= e($marca) ?></title>
+    <title>Software veterinario en línea · <?= e($marca) ?></title>
     <meta name="description" content="Software para veterinarias: expediente de cada mascota, cartilla de vacunas con recordatorios al tutor, agenda, cobros e inventario. En la nube y en español. Prueba 15 días gratis, sin tarjeta.">
     <link rel="canonical" href="<?= e(url_absoluta('/veterinarias')) ?>">
     <meta property="og:title" content="Software veterinario · <?= e($marca) ?>">
@@ -304,7 +304,7 @@ html.motion .vt-dia.is-in .vt-paso-ic { transform: none; opacity: 1; }
         <h2 class="vt-h2 mb-4"><?= et('¿Por qué usar un software veterinario?') ?></h2>
         <p><?= et('Una clínica veterinaria vive de que las mascotas regresen: a su refuerzo de vacuna, a su desparasitación, a su revisión. Cuando todo eso depende de una libreta o de la memoria de recepción, las citas se olvidan y los tutores no vuelven a tiempo.') ?></p>
         <p><?= et('Con un software veterinario cada mascota tiene su expediente completo y su cartilla de vacunas, la agenda recuerda sola a los tutores y sabes cuánto cobraste cada día. Recepción, médicos y dueño ven lo que les toca, desde cualquier dispositivo.') ?></p>
-        <p class="mb-0"><?= sprintf(et('%s está hecho para México, cuesta desde %s al mes con IVA incluido y lo puedes probar %d días gratis sin tarjeta.'), e($marca), e($desde), trial_dias_oferta()) ?></p>
+        <p class="mb-0"><?= sprintf(et('%s se usa en línea desde cualquier país, cuesta desde %s MXN al mes con IVA incluido y lo puedes probar %d días gratis sin tarjeta.'), e($marca), e($desde), trial_dias_oferta()) ?></p>
     </div>
 </section>
 

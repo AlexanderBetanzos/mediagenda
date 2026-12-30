@@ -22,6 +22,6 @@ echo json_encode([
     'display'          => 'standalone',
     'background_color' => '#ffffff',
     'theme_color'      => color_acento(),
-    'lang'             => 'es-MX',
+    'lang'             => 'es',
     'icons'            => [$ic(192), $ic(512), $ic(512, 'maskable')],
 ], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);

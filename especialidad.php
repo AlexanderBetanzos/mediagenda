@@ -180,7 +180,7 @@ $desde = '$' . number_format(min(array_column(planes_mp(), 'precio')), 0);
     <div class="container" style="max-width:820px" data-reveal>
         <h2 class="es-h2 mb-4">¿Por qué usar un software para <?= e(mb_strtolower($E['nombre'])) ?>?</h2>
         <?php foreach ($E['seo'] as $par): ?><p class="es-seo"><?= e($par) ?></p><?php endforeach; ?>
-        <p class="es-seo mb-0"><?= e($marca) ?> está hecho para México, cuesta desde <?= e($desde) ?> al mes con IVA incluido y lo puedes probar <?= trial_dias_oferta() ?> días gratis sin tarjeta.</p>
+        <p class="es-seo mb-0"><?= e($marca) ?> se usa en línea desde cualquier país, cuesta desde <?= e($desde) ?> MXN al mes con IVA incluido y lo puedes probar <?= trial_dias_oferta() ?> días gratis sin tarjeta.</p>
     </div>
 </section>
 
