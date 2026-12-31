@@ -134,7 +134,7 @@ include __DIR__ . '/../includes/header.php';
             <input type="number" step="0.01" name="insulina" class="form-control" min="0"></div>
         <div class="col-6 col-md-2"><label class="form-label">TSH</label>
             <input type="number" step="0.001" name="tsh" class="form-control" min="0"></div>
-        <div class="col-6 col-md-2"><label class="form-label">T4 libre</label>
+        <div class="col-6 col-md-2"><label class="form-label"><?= et('T4 libre') ?></label>
             <input type="number" step="0.01" name="t4l" class="form-control" min="0"></div>
         <div class="col-6 col-md-2"><label class="form-label">T3</label>
             <input type="number" step="0.01" name="t3" class="form-control" min="0"></div>

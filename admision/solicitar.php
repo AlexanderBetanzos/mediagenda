@@ -115,7 +115,7 @@ include __DIR__ . '/../includes/publico_header.php';
 <?php else: ?>
     <h1 class="h3 fw-bold mb-1"><?= et('¿Tú o alguien que quieres necesita acompañamiento?') ?></h1>
     <p class="text-muted"><?= sprintf(et('Cuéntanos un poco y el equipo de admisión de %s te contactará para orientarte. Todo lo que compartas es confidencial.'), e($con['nombre'] ?? marca_nombre())) ?></p>
-    <?php if ($err): ?><div class="alert alert-danger"><?= e($err) ?></div><?php endif; ?>
+    <?php if ($err): ?><div class="alert alert-danger"><?= e(aviso((string) $err)) ?></div><?php endif; ?>
     <form method="post" novalidate>
         <input type="hidden" name="c" value="<?= e($slug) ?>">
         <div class="ad-hp" aria-hidden="true"><label>Website <input name="website" tabindex="-1" autocomplete="off"></label></div>

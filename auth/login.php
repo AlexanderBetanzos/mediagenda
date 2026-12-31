@@ -107,7 +107,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 <div class="alert alert-<?= e($fl['tipo']) ?> py-2"><?= e($fl['msg']) ?></div>
             <?php endforeach; ?>
             <?php if ($error): ?>
-                <div class="alert alert-danger py-2"><?= e($error) ?></div>
+                <div class="alert alert-danger py-2"><?= e(aviso((string) $error)) ?></div>
             <?php endif; ?>
 
             <?php if ($pend): ?>
@@ -128,7 +128,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     <div class="input-group">
                         <span class="input-group-text"><i class="bi bi-envelope"></i></span>
                         <input type="email" name="email" class="form-control" required autofocus
-                               value="<?= e($_POST['email'] ?? '') ?>" placeholder="correo@consultorio.com">
+                               value="<?= e($_POST['email'] ?? '') ?>" placeholder="<?= et('correo@consultorio.com') ?>">
                     </div>
                 </div>
                 <div class="mb-4">
@@ -139,7 +139,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     <div class="input-group">
                         <span class="input-group-text"><i class="bi bi-lock"></i></span>
                         <input type="password" name="password" class="form-control" required placeholder="••••••••">
-                        <button class="btn btn-outline-secondary toggle-pass" type="button" tabindex="-1" aria-label="Mostrar u ocultar contraseña"><i class="bi bi-eye"></i></button>
+                        <button class="btn btn-outline-secondary toggle-pass" type="button" tabindex="-1" aria-label="<?= et('Mostrar u ocultar contraseña') ?>"><i class="bi bi-eye"></i></button>
                     </div>
                 </div>
                 <button class="btn btn-primary w-100 py-2"><i class="bi bi-box-arrow-in-right"></i> <?= et('Entrar') ?></button>

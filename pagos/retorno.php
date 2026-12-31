@@ -17,11 +17,11 @@ if ($preId !== '' && mp_configurado()) {
 $activa = ($estado === 'authorized');
 ?>
 <!doctype html>
-<html lang="es" class="app-light" data-bs-theme="light">
+<html lang="<?= idioma_actual() ?>" class="app-light" data-bs-theme="light">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Suscripción · <?= e(marca_nombre()) ?></title>
+    <title><?= et('Suscripción') ?> · <?= e(marca_nombre()) ?></title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -33,14 +33,14 @@ $activa = ($estado === 'authorized');
 <div class="container py-5 text-center" style="max-width:560px">
     <?php if ($activa): ?>
         <div class="display-4 text-success mb-3"><i class="bi bi-check-circle-fill"></i></div>
-        <h1 class="h3">¡Pago confirmado!</h1>
-        <p class="text-muted">Tu membresía está activa. Gracias por confiar en <strong><?= e(marca_nombre()) ?></strong>.</p>
-        <a href="<?= BASE_URL ?>/dashboard" class="btn btn-primary mt-2"><i class="bi bi-speedometer2"></i> Ir a mi panel</a>
+        <h1 class="h3"><?= et('¡Pago confirmado!') ?></h1>
+        <p class="text-muted"><?= et('Tu membresía está activa. Gracias por confiar en') ?> <strong><?= e(marca_nombre()) ?></strong>.</p>
+        <a href="<?= BASE_URL ?>/dashboard" class="btn btn-primary mt-2"><i class="bi bi-speedometer2"></i> <?= et('Ir a mi panel') ?></a>
     <?php else: ?>
         <div class="display-4 text-warning mb-3"><i class="bi bi-hourglass-split"></i></div>
-        <h1 class="h3">Estamos procesando tu pago</h1>
-        <p class="text-muted">En cuanto Mercado Pago confirme la suscripción, tu cuenta se activará automáticamente. Puede tardar unos minutos.</p>
-        <a href="<?= BASE_URL ?>/dashboard" class="btn btn-outline-primary mt-2">Volver al panel</a>
+        <h1 class="h3"><?= et('Estamos procesando tu pago') ?></h1>
+        <p class="text-muted"><?= et('En cuanto Mercado Pago confirme la suscripción, tu cuenta se activará automáticamente. Puede tardar unos minutos.') ?></p>
+        <a href="<?= BASE_URL ?>/dashboard" class="btn btn-outline-primary mt-2"><?= et('Volver al panel') ?></a>
     <?php endif; ?>
 </div>
 </body>

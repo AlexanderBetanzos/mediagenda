@@ -57,7 +57,7 @@ $v = fn($k) => e($p[$k] ?? '');
 </ol></nav>
 <h1 class="h3 mb-3"><?= $id ? et('Editar producto') : et('Nuevo producto') ?></h1>
 
-<?php if ($errores): ?><div class="alert alert-danger"><ul class="mb-0"><?php foreach ($errores as $e) echo '<li>'.e($e).'</li>'; ?></ul></div><?php endif; ?>
+<?php if ($errores): ?><div class="alert alert-danger"><ul class="mb-0"><?php foreach ($errores as $e) echo '<li>'.e(aviso((string) $e)).'</li>'; ?></ul></div><?php endif; ?>
 
 <form method="post" class="card" style="max-width:720px">
     <div class="card-body row g-3">
@@ -65,8 +65,8 @@ $v = fn($k) => e($p[$k] ?? '');
         <input type="hidden" name="id" value="<?= $id ?>">
         <div class="col-md-8"><label class="form-label"><?= et('Nombre') ?> *</label><input type="text" name="nombre" class="form-control" required value="<?= $v('nombre') ?>"></div>
         <div class="col-md-4"><label class="form-label"><?= et('Código / SKU') ?></label><input type="text" name="sku" class="form-control" value="<?= $v('sku') ?>"></div>
-        <div class="col-md-4"><label class="form-label"><?= et('Categoría') ?></label><input type="text" name="categoria" class="form-control" value="<?= $v('categoria') ?>" placeholder="Medicamento, insumo…"></div>
-        <div class="col-md-3"><label class="form-label"><?= et('Unidad') ?></label><input type="text" name="unidad" class="form-control" value="<?= $v('unidad') ?>" placeholder="pieza, caja, ml"></div>
+        <div class="col-md-4"><label class="form-label"><?= et('Categoría') ?></label><input type="text" name="categoria" class="form-control" value="<?= $v('categoria') ?>" placeholder="<?= et('Medicamento, insumo…') ?>"></div>
+        <div class="col-md-3"><label class="form-label"><?= et('Unidad') ?></label><input type="text" name="unidad" class="form-control" value="<?= $v('unidad') ?>" placeholder="<?= et('pieza, caja, ml') ?>"></div>
         <div class="col-md-3"><label class="form-label"><?= et('Precio de venta') ?></label><input type="number" step="0.01" min="0" name="precio" class="form-control" value="<?= $v('precio') ?>"></div>
         <div class="col-md-2"><label class="form-label"><?= et('Stock mínimo') ?></label><input type="number" min="0" name="stock_minimo" class="form-control" value="<?= $v('stock_minimo') ?>"></div>
     </div>

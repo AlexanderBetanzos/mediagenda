@@ -100,7 +100,7 @@ $volver = $clin ? BASE_URL . '/c/' . rawurlencode($slug) : BASE_URL . '/';
             </div>
 
             <?php if ($aviso): ?><div class="alert alert-warning py-2"><?= e($aviso) ?></div><?php endif; ?>
-            <?php if ($error): ?><div class="alert alert-danger py-2"><?= e($error) ?></div><?php endif; ?>
+            <?php if ($error): ?><div class="alert alert-danger py-2"><?= e(aviso((string) $error)) ?></div><?php endif; ?>
 
             <form method="post" novalidate>
                 <?= csrf_field() ?>

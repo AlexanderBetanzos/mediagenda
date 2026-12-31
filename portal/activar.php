@@ -114,7 +114,7 @@ $slug   = $clin['slug'] ?? '';
                     <?= et('El portal no está disponible por ahora. Pregunta en tu consultorio.') ?>
                 </div>
             <?php else: ?>
-                <?php if ($error): ?><div class="alert alert-danger py-2"><?= e($error) ?></div><?php endif; ?>
+                <?php if ($error): ?><div class="alert alert-danger py-2"><?= e(aviso((string) $error)) ?></div><?php endif; ?>
 
                 <div class="mb-3 small text-muted">
                     <?= et('Tu acceso quedará ligado a') ?> <strong><?= e($pac['email']) ?></strong>.

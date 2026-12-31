@@ -71,6 +71,7 @@ function aud_frase(array $r, array $pacs): array
 {
     $ac = (string) $r['accion'];
     $ent = (string) $r['entidad'];
+    if (idioma_actual() === 'en') return aud_frase_en($r, $pacs);
     $quien = $ent === 'paciente' && $r['entidad_id'] ? ($pacs[(int) $r['entidad_id']] ?? ('paciente #' . $r['entidad_id'])) : '';
     $obj = $ent !== '' ? $ent . ($r['entidad_id'] ? ' #' . $r['entidad_id'] : '') : '';
     $map = [
@@ -98,6 +99,45 @@ function aud_frase(array $r, array $pacs): array
     $txt = ucfirst(str_replace('_', ' ', $ac)) . ($obj ? ' · ' . $obj : '');
     $col = preg_match('/borr|elimin|cancel/', $ac) ? '#dc2626' : (preg_match('/login|portal/', $ac) ? '#0891b2' : '#64748b');
     return ['bi-dot', $col, $txt];
+}
+
+/** La misma frase en inglés. Lo que no esté en las listas se muestra tal cual se guardó. */
+function aud_frase_en(array $r, array $pacs): array
+{
+    $ac  = (string) $r['accion'];
+    $ent = (string) $r['entidad'];
+    $id  = $r['entidad_id'] ? ' #' . $r['entidad_id'] : '';
+    $ents = ['paciente' => 'patient', 'cita' => 'appointment', 'consulta' => 'visit', 'receta' => 'prescription', 'factura' => 'invoice',
+             'presupuesto' => 'quote', 'usuario' => 'user', 'medico' => 'doctor', 'servicio' => 'service', 'documento' => 'document',
+             'archivo' => 'file', 'egreso' => 'expense', 'corte' => 'register close', 'consultorio' => 'clinic', 'plantilla' => 'template',
+             'vacuna' => 'vaccine', 'cobro' => 'charge', 'producto' => 'product', 'consentimiento' => 'consent form', 'nota' => 'note'];
+    $obj   = $ent !== '' ? ($ents[$ent] ?? str_replace('_', ' ', $ent)) . $id : '';
+    $quien = $ent === 'paciente' && $r['entidad_id'] ? ($pacs[(int) $r['entidad_id']] ?? $obj) : '';
+    $de    = $quien ?: $obj;
+    $map = [
+        'login'            => ['bi-box-arrow-in-right', '#16a34a', 'Signed in'],
+        'logout'           => ['bi-box-arrow-right', '#64748b', 'Signed out'],
+        'login_fallido'    => ['bi-shield-exclamation', '#dc2626', 'Failed sign-in attempt'],
+        'sesion_expirada'  => ['bi-hourglass-bottom', '#64748b', 'Session closed due to inactivity'],
+        'ver'              => ['bi-eye', '#0891b2', 'Opened the record' . ($quien ? ' of ' . $quien : '')],
+        'crear'            => ['bi-plus-circle', '#16a34a', 'Created ' . $de],
+        'editar'           => ['bi-pencil', '#d97706', 'Modified ' . $de],
+        'borrar'           => ['bi-trash', '#dc2626', 'Deleted ' . $de],
+        'eliminar'         => ['bi-trash', '#dc2626', 'Deleted ' . $de],
+        'borrar_bloqueado' => ['bi-shield-lock', '#d97706', 'Tried to delete ' . $de . ' (blocked: has history)'],
+        'reagendar'        => ['bi-dot', '#64748b', 'Rescheduled' . ($obj ? ' · ' . $obj : '')],
+    ];
+    if ($ac === 'cambio_auto') {
+        $mods = ['citas' => 'the schedule', 'pacientes' => 'patients', 'expediente' => 'the record', 'recetas' => 'prescriptions',
+                 'facturacion' => 'billing', 'presupuestos' => 'quotes', 'corte' => 'the register close', 'egresos' => 'expenses and income',
+                 'configuracion' => 'the settings', 'usuarios' => 'staff', 'medicos' => 'doctors', 'servicios' => 'the service catalog',
+                 'inventario' => 'inventory', 'pos' => 'the point of sale', 'laboratorio' => 'laboratory', 'timbres' => 'e-invoicing',
+                 'documentos' => 'documents', 'plantillas' => 'templates', 'vacunacion' => 'vaccination', 'hospitalizacion' => 'hospitalization'];
+        return ['bi-pencil-square', '#64748b', 'Saved changes in ' . ($mods[$ent] ?? str_replace('_', ' ', $ent)) . ($r['entidad_id'] ? ' (#' . $r['entidad_id'] . ')' : '')];
+    }
+    if (isset($map[$ac])) return $map[$ac];
+    $col = preg_match('/borr|elimin|cancel/', $ac) ? '#dc2626' : (preg_match('/login|portal/', $ac) ? '#0891b2' : '#64748b');
+    return ['bi-dot', $col, ucfirst(str_replace('_', ' ', $ac)) . ($obj ? ' · ' . $obj : '')];
 }
 
 $titulo = t('Bitácora');

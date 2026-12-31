@@ -33,7 +33,7 @@ include __DIR__ . '/../includes/header.php';
     <div class="col-6 col-md-2"><button class="btn btn-outline-primary w-100"><?= et('Revisar') ?></button></div>
     <?php if ($rep && $rep['total']): ?><div class="col-md-2"><a class="btn btn-primary w-100" href="?desde=<?= e($desde) ?>&hasta=<?= e($hasta) ?>&sep=<?= rawurlencode($sep) ?>&descargar=1"><i class="bi bi-download"></i> <?= et('Descargar') ?></a></div><?php endif; ?>
 </div></form>
-<?php if ($err): ?><div class="alert alert-info"><?= e($err) ?></div>
+<?php if ($err): ?><div class="alert alert-info"><?= e(aviso((string) $err)) ?></div>
 <?php elseif ($rep): ?>
     <?php if (!cfg('clues')): ?><div class="alert alert-warning small"><?= et('Tu consultorio no tiene CLUES capturada (Configuración).') ?></div><?php endif; ?>
     <div class="alert alert-<?= $rep['errores'] ? 'warning' : 'success' ?>"><?= number_format($rep['total']) ?> <?= et('consultas en el periodo') ?> ·

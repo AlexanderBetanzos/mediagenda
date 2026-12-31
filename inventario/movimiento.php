@@ -82,7 +82,7 @@ include __DIR__ . '/../includes/header.php';
     <i class="bi <?= ['entrada' => 'bi-box-arrow-in-down text-success', 'salida' => 'bi-box-arrow-up text-secondary', 'traspaso' => 'bi-arrow-left-right text-primary'][$tipo] ?>"></i> <?= e($titulo) ?>
 </h1>
 
-<?php if ($errores): ?><div class="alert alert-danger"><ul class="mb-0"><?php foreach ($errores as $e) echo '<li>'.e($e).'</li>'; ?></ul></div><?php endif; ?>
+<?php if ($errores): ?><div class="alert alert-danger"><ul class="mb-0"><?php foreach ($errores as $e) echo '<li>'.e(aviso((string) $e)).'</li>'; ?></ul></div><?php endif; ?>
 
 <form method="post" class="card" style="max-width:680px">
     <div class="card-body row g-3">

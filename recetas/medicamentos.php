@@ -94,11 +94,11 @@ include __DIR__ . '/../includes/header.php';
         <input type="hidden" name="accion" value="guardar">
         <input type="hidden" name="id" value="<?= (int) ($editar['id'] ?? 0) ?>">
         <div class="col-md-4"><label class="form-label small"><?= et('Medicamento (genérico, concentración y presentación)') ?></label>
-            <input type="text" name="nombre" class="form-control" required maxlength="200" value="<?= e($editar['nombre'] ?? '') ?>" placeholder="Paracetamol 500 mg tabletas"></div>
-        <div class="col-6 col-md-2"><label class="form-label small"><?= et('Dosis') ?></label><input type="text" name="dosis" class="form-control" value="<?= e($editar['dosis'] ?? '') ?>" placeholder="1 tableta"></div>
-        <div class="col-6 col-md-2"><label class="form-label small"><?= et('Vía') ?></label><input type="text" name="via" class="form-control" list="rxVias" value="<?= e($editar['via'] ?? '') ?>" placeholder="Oral"></div>
-        <div class="col-6 col-md-2"><label class="form-label small"><?= et('Frecuencia') ?></label><input type="text" name="frecuencia" class="form-control" value="<?= e($editar['frecuencia'] ?? '') ?>" placeholder="Cada 8 h"></div>
-        <div class="col-6 col-md-2"><label class="form-label small"><?= et('Duración') ?></label><input type="text" name="duracion" class="form-control" value="<?= e($editar['duracion'] ?? '') ?>" placeholder="5 días"></div>
+            <input type="text" name="nombre" class="form-control" required maxlength="200" value="<?= e($editar['nombre'] ?? '') ?>" placeholder="<?= et('Paracetamol 500 mg tabletas') ?>"></div>
+        <div class="col-6 col-md-2"><label class="form-label small"><?= et('Dosis') ?></label><input type="text" name="dosis" class="form-control" value="<?= e($editar['dosis'] ?? '') ?>" placeholder="<?= et('1 tableta') ?>"></div>
+        <div class="col-6 col-md-2"><label class="form-label small"><?= et('Vía') ?></label><input type="text" name="via" class="form-control" list="rxVias" value="<?= e($editar['via'] ?? '') ?>" placeholder="<?= et('Oral') ?>"></div>
+        <div class="col-6 col-md-2"><label class="form-label small"><?= et('Frecuencia') ?></label><input type="text" name="frecuencia" class="form-control" value="<?= e($editar['frecuencia'] ?? '') ?>" placeholder="<?= et('Cada 8 h') ?>"></div>
+        <div class="col-6 col-md-2"><label class="form-label small"><?= et('Duración') ?></label><input type="text" name="duracion" class="form-control" value="<?= e($editar['duracion'] ?? '') ?>" placeholder="<?= et('5 días') ?>"></div>
         <div class="col-12 d-flex gap-2">
             <button class="btn btn-primary"><i class="bi bi-check-lg"></i> <?= $editar ? et('Guardar cambios') : et('Agregar') ?></button>
             <?php if ($editar): ?><a href="<?= BASE_URL ?>/recetas/medicamentos" class="btn btn-link"><?= et('Cancelar') ?></a><?php endif; ?>

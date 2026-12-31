@@ -187,7 +187,7 @@ function celda_caras(int $i, string $seleccionadas): string
 </ol></nav>
 <h1 class="h3 mb-3"><?= $id ? et('Editar presupuesto') : et('Nuevo presupuesto') ?></h1>
 
-<?php if ($errores): ?><div class="alert alert-danger"><ul class="mb-0"><?php foreach ($errores as $err) echo '<li>'.e($err).'</li>'; ?></ul></div><?php endif; ?>
+<?php if ($errores): ?><div class="alert alert-danger"><ul class="mb-0"><?php foreach ($errores as $err) echo '<li>'.e(aviso((string) $err)).'</li>'; ?></ul></div><?php endif; ?>
 
 <?php if (!$catalogo): ?>
 <div class="alert alert-warning">

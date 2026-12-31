@@ -125,7 +125,7 @@ include __DIR__ . '/../includes/header.php';
     <li class="breadcrumb-item active"><?= e($titulo) ?></li>
 </ol></nav>
 <h1 class="h3 mb-3"><i class="bi bi-file-earmark-zip"></i> <?= e($titulo) ?></h1>
-<?php foreach ($errores as $er): ?><div class="alert alert-danger"><?= e($er) ?></div><?php endforeach; ?>
+<?php foreach ($errores as $er): ?><div class="alert alert-danger"><?= e(aviso((string) $er)) ?></div><?php endforeach; ?>
 
 <?php if ($paso === 'subir'): ?>
 <div class="row g-4">

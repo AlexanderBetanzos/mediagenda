@@ -39,9 +39,9 @@ $activo = 'expediente';
 include __DIR__ . '/../includes/header.php';
 ?>
 <div class="d-flex justify-content-between align-items-center mb-3">
-    <h1 class="h3 mb-0"><i class="bi bi-folder2-open text-brand"></i> Expediente clínico</h1>
+    <h1 class="h3 mb-0"><i class="bi bi-folder2-open text-brand"></i> <?= et('Expediente clínico') ?></h1>
 </div>
-<p class="text-muted">Pacientes ordenados por su consulta más reciente. Abre un expediente para ver el historial completo o registrar una nueva consulta.</p>
+<p class="text-muted"><?= et('Pacientes ordenados por su consulta más reciente. Abre un expediente para ver el historial completo o registrar una nueva consulta.') ?></p>
 
 <?php $__u = current_user(); $__med = ($__u['rol'] ?? '') === 'medico' ? ' AND medico_id = ' . (int) $__u['id'] : ''; $__t = (int) tenant_id();
 echo ui_stats([
@@ -52,17 +52,17 @@ echo ui_stats([
 ]); ?>
 <form class="row g-2 mb-3" method="get">
     <div class="col-sm-6 col-md-5">
-        <input type="search" name="q" class="form-control" placeholder="Buscar paciente por nombre…" value="<?= e($q) ?>">
+        <input type="search" name="q" class="form-control" placeholder="<?= et('Buscar paciente por nombre…') ?>" value="<?= e($q) ?>">
     </div>
     <div class="col-sm-4 col-md-3">
         <select name="con" class="form-select">
-            <option value="">Todos los pacientes</option>
-            <option value="1" <?= $con === '1' ? 'selected' : '' ?>>Solo con expediente</option>
+            <option value=""><?= et('Todos los pacientes') ?></option>
+            <option value="1" <?= $con === '1' ? 'selected' : '' ?>><?= et('Solo con expediente') ?></option>
         </select>
     </div>
     <div class="col-auto">
-        <button class="btn btn-outline-secondary"><i class="bi bi-search"></i> Buscar</button>
-        <a href="<?= BASE_URL ?>/expediente/index" class="btn btn-link">Limpiar</a>
+        <button class="btn btn-outline-secondary"><i class="bi bi-search"></i> <?= et('Buscar') ?></button>
+        <a href="<?= BASE_URL ?>/expediente/index" class="btn btn-link"><?= et('Limpiar') ?></a>
     </div>
 </form>
 
@@ -71,13 +71,13 @@ echo ui_stats([
         <table class="table table-hover align-middle mb-0">
             <thead class="table-light">
                 <tr>
-                    <th>Paciente</th><th>Tipo</th><th>Última consulta</th>
-                    <th>Diagnóstico</th><th class="text-center">Consultas</th><th class="text-end">Acciones</th>
+                    <th><?= et('Paciente') ?></th><th><?= et('Tipo') ?></th><th><?= et('Última consulta') ?></th>
+                    <th><?= et('Diagnóstico') ?></th><th class="text-center"><?= et('Consultas') ?></th><th class="text-end"><?= et('Acciones') ?></th>
                 </tr>
             </thead>
             <tbody>
             <?php if (!$pacientes): ?>
-                <tr><td colspan="6" class="text-center text-muted py-4">No se encontraron pacientes.</td></tr>
+                <tr><td colspan="6" class="text-center text-muted py-4"><?= et('No se encontraron pacientes.') ?></td></tr>
             <?php else: foreach ($pacientes as $p): ?>
                 <tr>
                     <td>
@@ -90,7 +90,7 @@ echo ui_stats([
                     </td>
                     <td>
                         <span class="badge bg-<?= $p['tipo'] === 'dental' ? 'info' : 'primary' ?>">
-                            <?= $p['tipo'] === 'dental' ? 'Dental' : 'Médico' ?>
+                            <?= $p['tipo'] === 'dental' ? et('Dental') : et('Médico') ?>
                         </span>
                     </td>
                     <td><?= $p['ultima'] ? fmt_fecha($p['ultima']) : '<span class="text-muted">—</span>' ?></td>
@@ -99,8 +99,8 @@ echo ui_stats([
                         <span class="badge bg-<?= $p['num'] > 0 ? 'success' : 'light text-dark border' ?>"><?= (int) $p['num'] ?></span>
                     </td>
                     <td class="text-end text-nowrap">
-                        <a href="<?= BASE_URL ?>/pacientes/ver?id=<?= $p['id'] ?>" class="btn btn-sm btn-outline-secondary" title="Ver expediente">
-                            <i class="bi bi-folder2-open"></i> Ver
+                        <a href="<?= BASE_URL ?>/pacientes/ver?id=<?= $p['id'] ?>" class="btn btn-sm btn-outline-secondary" title="<?= et('Ver expediente') ?>">
+                            <i class="bi bi-folder2-open"></i> <?= et('Ver') ?>
                         </a>
                     </td>
                 </tr>

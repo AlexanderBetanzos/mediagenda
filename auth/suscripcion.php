@@ -106,10 +106,10 @@ $conPago = mp_configurado() || pasarela_tenant() === 'stripe';
         <div class="col-md-4">
             <div class="card h-100 <?= $feat ? 'border-primary shadow' : '' ?>">
                 <div class="card-body text-center p-4">
-                    <?php if ($feat): ?><span class="badge bg-primary mb-2">Recomendado</span><?php endif; ?>
+                    <?php if ($feat): ?><span class="badge bg-primary mb-2"><?= et('Recomendado') ?></span><?php endif; ?>
                     <h5 class="fw-bold mb-1"><?= e($nombre) ?></h5>
-                    <div class="display-6 fw-bold text-brand"><?= e($precio) ?><span class="fs-6 text-muted fw-normal">/mes</span></div>
-                    <p class="text-muted small"><?= e($desc) ?></p>
+                    <div class="display-6 fw-bold text-brand"><?= e($precio) ?><span class="fs-6 text-muted fw-normal">/<?= et('mes') ?></span></div>
+                    <p class="text-muted small"><?= et((string) $desc) ?></p>
                     <ul class="list-unstyled text-start my-3">
                         <?php foreach ($items as $it): ?>
                             <li class="mb-2"><i class="bi bi-check2 text-success me-2"></i><?= e($it) ?></li>
@@ -123,7 +123,7 @@ $conPago = mp_configurado() || pasarela_tenant() === 'stripe';
                     <?php else: ?>
                     <a href="mailto:<?= e($soporte) ?>?subject=<?= rawurlencode('Activar plan ' . $nombre . ' — ' . marca_nombre()) ?>"
                        class="btn <?= $feat ? 'btn-primary' : 'btn-outline-primary' ?> w-100">
-                        <i class="bi bi-envelope"></i> Activar <?= e($nombre) ?>
+                        <i class="bi bi-envelope"></i> <?= et('Activar') ?> <?= e($nombre) ?>
                     </a>
                     <?php endif; ?>
                 </div>
@@ -133,9 +133,9 @@ $conPago = mp_configurado() || pasarela_tenant() === 'stripe';
     </div>
 
     <div class="text-center text-muted small">
-        ¿Dudas? Escríbenos a <a href="mailto:<?= e($soporte) ?>"><?= e($soporte) ?></a>.
+        <?= et('¿Dudas? Escríbenos a') ?> <a href="mailto:<?= e($soporte) ?>"><?= e($soporte) ?></a>.
         <br>
-        <a href="<?= BASE_URL ?>/auth/logout" class="text-muted">Cerrar sesión</a>
+        <a href="<?= BASE_URL ?>/auth/logout" class="text-muted"><?= et('Cerrar sesión') ?></a>
     </div>
     <?php endif; ?>
 </div>

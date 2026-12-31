@@ -9,12 +9,12 @@ require_modulo_json('citas');
 header('Content-Type: application/json; charset=utf-8');
 
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
-    http_response_code(405); echo json_encode(['ok' => false, 'error' => 'Método no permitido']); exit;
+    http_response_code(405); echo json_encode(['ok' => false, 'error' => aviso('Método no permitido')]); exit;
 }
 
 // CSRF manual (para responder JSON en vez de morir con texto).
 if (!hash_equals($_SESSION['csrf'] ?? '', $_POST['csrf'] ?? '')) {
-    http_response_code(403); echo json_encode(['ok' => false, 'error' => 'Token inválido']); exit;
+    http_response_code(403); echo json_encode(['ok' => false, 'error' => aviso('Token inválido')]); exit;
 }
 
 $id    = (int) ($_POST['id'] ?? 0);
@@ -25,7 +25,7 @@ $hora  = $_POST['hora'] ?? '';
 $df = DateTime::createFromFormat('Y-m-d', $fecha);
 $th = preg_match('/^\d{2}:\d{2}(:\d{2})?$/', $hora);
 if (!$id || !$df || $df->format('Y-m-d') !== $fecha || !$th) {
-    http_response_code(422); echo json_encode(['ok' => false, 'error' => 'Datos inválidos']); exit;
+    http_response_code(422); echo json_encode(['ok' => false, 'error' => aviso('Datos inválidos')]); exit;
 }
 if (strlen($hora) === 5) { $hora .= ':00'; }
 
@@ -34,13 +34,13 @@ $st = db()->prepare('SELECT * FROM citas WHERE id = ? AND consultorio_id = ?');
 $st->execute([$id, tenant_id()]);
 $cita = $st->fetch();
 if (!$cita) {
-    http_response_code(404); echo json_encode(['ok' => false, 'error' => 'Cita no encontrada']); exit;
+    http_response_code(404); echo json_encode(['ok' => false, 'error' => aviso('Cita no encontrada')]); exit;
 }
 // El recurso (consultorio, sillón…) no puede quedar empalmado con otra cita.
 if (!empty($cita['recurso_id'])) {
     require_once __DIR__ . '/../includes/sucursales.php';
     if (!recurso_libre((int) $cita['recurso_id'], $fecha, substr($hora, 0, 5), (int) ($cita['duracion'] ?: 30), $id)) {
-        http_response_code(409); echo json_encode(['ok' => false, 'error' => recurso_nombre((int) $cita['recurso_id']) . ' ya está ocupado a esa hora.']); exit;
+        http_response_code(409); echo json_encode(['ok' => false, 'error' => sprintf(idioma_actual() === 'en' ? '%s is already taken at that time.' : '%s ya está ocupado a esa hora.', recurso_nombre((int) $cita['recurso_id']))]); exit;
     }
 }
 

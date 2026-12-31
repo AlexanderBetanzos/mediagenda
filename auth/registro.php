@@ -68,7 +68,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $dup = $pdo->prepare('SELECT 1 FROM usuarios WHERE email = ?');
         $dup->execute([$f['email']]);
         if ($dup->fetchColumn()) {
-            $error = 'Ese correo ya está registrado. ¿Quieres <a href="' . BASE_URL . '/auth/login.php">iniciar sesión</a>?';
+            $error = et('Ese correo ya está registrado. ¿Quieres') . ' <a href="' . BASE_URL . '/auth/login.php">' . et('iniciar sesión') . '</a>?';
         } else {
             try {
                 $pdo->beginTransaction();
@@ -185,21 +185,21 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             <div class="text-center mb-4">
                 <?php if ($pagar): $p = $planes[$plan]; ?>
                     <span class="badge bg-primary-subtle text-primary border border-primary-subtle mb-2">
-                        <i class="bi bi-stars"></i> Plan <?= e($p['nombre']) ?> · $<?= number_format($p['precio'], 0) ?>/mes · IVA incluido
+                        <i class="bi bi-stars"></i> <?= et('Plan') ?> <?= e($p['nombre']) ?> · $<?= number_format($p['precio'], 0) ?>/<?= et('mes') ?> · <?= et('IVA incluido') ?>
                     </span>
-                    <h1 class="h4 mb-1">Crea tu cuenta y activa <?= e($p['nombre']) ?></h1>
-                    <p class="text-muted small mb-0">Al continuar te llevamos al <strong>pago</strong> para activar tu suscripción mensual.</p>
+                    <h1 class="h4 mb-1"><?= et('Crea tu cuenta y activa') ?> <?= e($p['nombre']) ?></h1>
+                    <p class="text-muted small mb-0"><?= et('Al continuar te llevamos al pago para activar tu suscripción mensual.') ?></p>
                 <?php else: ?>
                     <span class="badge bg-success-subtle text-success border border-success-subtle mb-2">
-                        <i class="bi bi-gift"></i> <?= trial_dias_oferta() ?> días gratis · acceso completo · sin tarjeta
+                        <i class="bi bi-gift"></i> <?= e(sprintf(t('%d días gratis · acceso completo · sin tarjeta'), trial_dias_oferta())) ?>
                     </span>
                     <h1 class="h4 mb-1"><?= et('Crea tu consultorio en') ?> <?= e(APP_NAME) ?></h1>
-                    <p class="text-muted small mb-0"><?= trial_dias_oferta() ?> días de prueba del plan <strong><?= e($planes[$plan]['nombre']) ?></strong>: pacientes, citas, expediente, recetas, facturación y reportes.</p>
+                    <p class="text-muted small mb-0"><?= e(sprintf(t('%d días de prueba del plan %s: pacientes, citas, expediente, recetas, facturación y reportes.'), trial_dias_oferta(), $planes[$plan]['nombre'])) ?></p>
                 <?php endif; ?>
             </div>
 
             <?php if ($error): ?>
-                <div class="alert alert-danger py-2"><?= $error /* puede traer enlace */ ?></div>
+                <div class="alert alert-danger py-2"><?= aviso((string) $error) /* puede traer enlace */ ?></div>
             <?php endif; ?>
 
             <form method="post" novalidate>
@@ -213,7 +213,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                         <?php foreach (giros_lista() as $gk => $gd): ?>
                         <label class="giro-opt">
                             <input type="radio" name="giro" value="<?= e($gk) ?>" <?= $giro === $gk ? 'checked' : '' ?>>
-                            <span><i class="bi <?= e($gd['icono']) ?>"></i> <?= e($gd['nombre']) ?></span>
+                            <span><i class="bi <?= e($gd['icono']) ?>"></i> <?= et($gd['nombre']) ?></span>
                         </label>
                         <?php endforeach; ?>
                     </div>
@@ -235,7 +235,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     <div class="input-group">
                         <span class="input-group-text"><i class="bi bi-hospital"></i></span>
                         <input type="text" name="consultorio" class="form-control" required autofocus maxlength="60"
-                               value="<?= e($f['consultorio']) ?>" placeholder="Ej. Clínica Dental Sonrisas">
+                               value="<?= e($f['consultorio']) ?>" placeholder="<?= et('Ej. Clínica Dental Sonrisas') ?>">
                     </div>
                 </div>
                 <div class="mb-3">
@@ -243,7 +243,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     <div class="input-group">
                         <span class="input-group-text"><i class="bi bi-person"></i></span>
                         <input type="text" name="nombre" class="form-control" required maxlength="120"
-                               value="<?= e($f['nombre']) ?>" placeholder="Dr(a). Nombre Apellido">
+                               value="<?= e($f['nombre']) ?>" placeholder="<?= et('Dr(a). Nombre Apellido') ?>">
                     </div>
                 </div>
                 <div class="mb-3">
@@ -251,7 +251,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     <div class="input-group">
                         <span class="input-group-text"><i class="bi bi-envelope"></i></span>
                         <input type="email" name="email" class="form-control" required maxlength="150"
-                               value="<?= e($f['email']) ?>" placeholder="correo@consultorio.com">
+                               value="<?= e($f['email']) ?>" placeholder="<?= et('correo@consultorio.com') ?>">
                     </div>
                 </div>
                 <div class="mb-3">

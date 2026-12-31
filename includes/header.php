@@ -36,7 +36,7 @@ $bsAttr   = $tema === 'light' ? ' data-bs-theme="light"' : '';
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title><?= e($titulo) ?> · <?= e($marca) ?></title>
+    <title><?= e(aviso((string) $titulo)) ?> · <?= e($marca) ?></title>
     <script>
     /* Resuelve el tema antes de pintar (evita parpadeo). */
     (function () {
@@ -156,7 +156,7 @@ $bsAttr   = $tema === 'light' ? ' data-bs-theme="light"' : '';
     <div class="d-none d-md-block col-md-3 col-lg-2"></div>
     <?php require_once __DIR__ . '/ayuda.php'; /* mini-tutoriales: el "?" junto al título */ ?>
     <?php require_once __DIR__ . '/ui.php';    /* franja de indicadores por sección */ ?>
-    <h1 class="app-page-title h5 fw-bold mb-0 ps-1 d-none d-md-flex align-items-center gap-2 text-truncate"><?= e($titulo) ?> <?= ayuda_btn(ayuda_clave_pagina()) ?></h1>
+    <h1 class="app-page-title h5 fw-bold mb-0 ps-1 d-none d-md-flex align-items-center gap-2 text-truncate"><?= e(aviso((string) $titulo)) ?> <?= ayuda_btn(ayuda_clave_pagina()) ?></h1>
 
     <?php /* Buscador global (como la referencia): busca pacientes desde
              cualquier pantalla. "/" o Ctrl/⌘+K lo enfocan (assets/js/flow.js). */ ?>
@@ -382,7 +382,7 @@ $bsAttr   = $tema === 'light' ? ' data-bs-theme="light"' : '';
                     <div class="ss-titulo"><i class="bi bi-headset"></i> <?= et('Soporte') ?> <?= e(APP_NAME) ?></div>
                     <a href="<?= e(wa_link(SOPORTE_WHATSAPP, t('Hola, necesito ayuda con') . ' ' . APP_NAME . '.')) ?>"
                        target="_blank" rel="noopener" class="ss-link">
-                        <i class="bi bi-whatsapp"></i> WhatsApp
+                        <i class="bi bi-whatsapp"></i> <?= et('WhatsApp') ?>
                     </a>
                     <a href="tel:<?= e(preg_replace('/\s+/', '', SOPORTE_TEL)) ?>" class="ss-link">
                         <i class="bi bi-telephone-fill"></i> <?= e(SOPORTE_TEL) ?>
@@ -421,13 +421,13 @@ $bsAttr   = $tema === 'light' ? ' data-bs-theme="light"' : '';
                 <span>
                     <i class="bi bi-stopwatch"></i>
                     <?php if ($__dias !== null && $__dias > 0): ?>
-                        Prueba gratis con <strong>acceso completo</strong> · te quedan <strong><?= (int) $__dias ?> día<?= $__dias === 1 ? '' : 's' ?></strong>.
+                        <?= e($__dias === 1 ? t('Tu prueba termina en 1 día, con acceso completo.') : sprintf(t('Tu prueba termina en %d días, con acceso completo.'), $__dias)) ?>
                     <?php else: ?>
-                        Tu prueba gratis termina <strong>hoy</strong>.
+                        <?= et('Tu prueba gratis termina hoy.') ?>
                     <?php endif; ?>
                 </span>
                 <a href="<?= BASE_URL ?>/auth/suscripcion" class="btn btn-sm <?= $__urgente ? 'btn-warning' : 'btn-primary' ?>">
-                    <i class="bi bi-stars"></i> Activar plan
+                    <i class="bi bi-stars"></i> <?= et('Activar plan') ?>
                 </a>
             </div>
             <?php endif; ?>

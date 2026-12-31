@@ -36,7 +36,7 @@ auth_pagina(t('Nueva contraseña'), 'recuperar', function () use ($u, $token, $e
             <h1 class="h4 mb-1"><?= et('Elige tu nueva contraseña') ?></h1>
             <p class="text-muted small mb-0"><?= e($u['email']) ?></p>
         </div>
-        <?php if ($error): ?><div class="alert alert-danger py-2"><?= e($error) ?></div><?php endif; ?>
+        <?php if ($error): ?><div class="alert alert-danger py-2"><?= e(aviso((string) $error)) ?></div><?php endif; ?>
         <form method="post">
             <?= csrf_field() ?><input type="hidden" name="t" value="<?= e($token) ?>">
             <label class="form-label"><?= et('Nueva contraseña') ?></label>

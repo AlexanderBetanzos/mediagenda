@@ -52,11 +52,11 @@ $marca  = $cobro ? marca_nombre() : APP_NAME;
 $acento = $cobro ? color_acento() : '#2563eb';
 ?>
 <!doctype html>
-<html lang="es">
+<html lang="<?= idioma_actual() ?>">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Pagar · <?= e($marca) ?></title>
+    <title><?= et('Pagar') ?> · <?= e($marca) ?></title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
     <style>
@@ -68,12 +68,13 @@ $acento = $cobro ? color_acento() : '#2563eb';
     </style>
 </head>
 <body>
+<?= idioma_selector('', true) ?>
 <div class="hoja w-100">
     <?php if (!$cobro): ?>
         <div class="text-center">
             <i class="bi bi-x-circle text-danger" style="font-size:2.5rem"></i>
-            <h1 class="h5 mt-3">Enlace no válido</h1>
-            <p class="text-muted mb-0"><?= e($error) ?></p>
+            <h1 class="h5 mt-3"><?= et('Enlace no válido') ?></h1>
+            <p class="text-muted mb-0"><?= e(aviso((string) $error)) ?></p>
         </div>
 
     <?php else: ?>
@@ -89,8 +90,8 @@ $acento = $cobro ? color_acento() : '#2563eb';
         <?php if ($cobro['estado'] === 'pagado'): ?>
             <div class="text-center">
                 <i class="bi bi-check-circle-fill text-success" style="font-size:2.6rem"></i>
-                <h1 class="h5 mt-3">Pago recibido</h1>
-                <p class="text-muted">Este cobro ya fue pagado. Gracias.</p>
+                <h1 class="h5 mt-3"><?= et('Pago recibido') ?></h1>
+                <p class="text-muted"><?= et('Este cobro ya fue pagado. Gracias.') ?></p>
                 <div class="monto text-success"><?= fmt_money($cobro['monto']) ?></div>
                 <p class="small text-muted mt-2"><?= e($cobro['concepto']) ?></p>
             </div>
@@ -98,17 +99,17 @@ $acento = $cobro ? color_acento() : '#2563eb';
         <?php elseif ($cobro['estado'] === 'cancelado'): ?>
             <div class="text-center">
                 <i class="bi bi-slash-circle text-secondary" style="font-size:2.6rem"></i>
-                <h1 class="h5 mt-3">Cobro cancelado</h1>
-                <p class="text-muted mb-0">Este enlace ya no está activo. Contacta al consultorio.</p>
+                <h1 class="h5 mt-3"><?= et('Cobro cancelado') ?></h1>
+                <p class="text-muted mb-0"><?= et('Este enlace ya no está activo. Contacta al consultorio.') ?></p>
             </div>
 
         <?php else: ?>
             <?php if (!empty($error)): ?>
-                <div class="alert alert-danger small"><?= e($error) ?></div>
+                <div class="alert alert-danger small"><?= e(aviso((string) $error)) ?></div>
             <?php endif; ?>
 
             <?php if ($paciente): ?>
-                <p class="text-muted mb-1">Hola <strong><?= e($paciente['nombre']) ?></strong>, tu pago de:</p>
+                <p class="text-muted mb-1"><?= et('Hola') ?> <strong><?= e($paciente['nombre']) ?></strong>, <?= et('tu pago de:') ?></p>
             <?php endif; ?>
             <p class="mb-1"><?= e($cobro['concepto']) ?></p>
             <div class="monto acento mb-4"><?= fmt_money($cobro['monto']) ?></div>
@@ -124,20 +125,20 @@ $acento = $cobro ? color_acento() : '#2563eb';
             <?php if (mp_tenant_habilitado()): ?>
                 <a href="?t=<?= e($cobro['token']) ?>&ir=1" class="btn btn-primary btn-lg w-100"
                    style="background:<?= $acento ?>;border-color:<?= $acento ?>">
-                    <i class="bi bi-credit-card"></i> Pagar con Mercado Pago
+                    <i class="bi bi-credit-card"></i> <?= et('Pagar con Mercado Pago') ?>
                 </a>
                 <?php if (mp_tenant_es_sandbox()): ?>
                 <div class="alert alert-warning small mt-3 mb-0">
-                    <i class="bi bi-cone-striped"></i> Modo de pruebas: no se cobrará dinero real.
+                    <i class="bi bi-cone-striped"></i> <?= et('Modo de pruebas: no se cobrará dinero real.') ?>
                 </div>
                 <?php endif; ?>
                 <p class="small text-muted text-center mt-3 mb-0">
-                    <i class="bi bi-lock"></i> El pago lo procesa Mercado Pago. No guardamos los datos de tu tarjeta.
+                    <i class="bi bi-lock"></i> <?= et('El pago lo procesa Mercado Pago. No guardamos los datos de tu tarjeta.') ?>
                 </p>
             <?php elseif (!stripe_t_habilitado()): ?>
                 <div class="alert alert-warning mb-0">
                     <i class="bi bi-exclamation-triangle"></i>
-                    El consultorio aún no tiene activo el pago en línea. Contáctalo para pagar por otro medio.
+                    <?= et('El consultorio aún no tiene activo el pago en línea. Contáctalo para pagar por otro medio.') ?>
                 </div>
             <?php endif; ?>
         <?php endif; ?>

@@ -117,7 +117,7 @@ include __DIR__ . '/../includes/header.php';
 <h1 class="h3 mb-3"><i class="bi bi-person-vcard text-brand"></i> <?= $id ? et('Editar médico') : et('Nuevo médico') ?></h1>
 
 <?php if ($errores): ?>
-    <div class="alert alert-danger"><ul class="mb-0"><?php foreach ($errores as $er) echo '<li>' . e($er) . '</li>'; ?></ul></div>
+    <div class="alert alert-danger"><ul class="mb-0"><?php foreach ($errores as $er) echo '<li>' . e(aviso((string) $er)) . '</li>'; ?></ul></div>
 <?php endif; ?>
 
 <form method="post" enctype="multipart/form-data" class="card" style="max-width:720px">

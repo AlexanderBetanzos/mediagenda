@@ -110,7 +110,7 @@ echo ui_stats([
 
 <?php if ($citas): ?>
 <div class="d-flex flex-wrap align-items-center gap-2 mb-3">
-    <span class="text-muted small me-1"><?= count($citas) ?> cita<?= count($citas) === 1 ? '' : 's' ?>:</span>
+    <span class="text-muted small me-1"><?= count($citas) ?> <?= et('cita') ?><?= count($citas) === 1 ? '' : 's' ?>:</span>
     <?php foreach ($resumen as $es => $n): if ($n): ?>
         <span class="badge rounded-pill bg-<?= estado_badge($es) ?>"><?= estado_label($es) ?> · <?= $n ?></span>
     <?php endif; endforeach; ?>
@@ -185,7 +185,7 @@ echo ui_stats([
                                 $c['pac_nombre'].' '.$c['pac_ape'], fmt_fecha($c['fecha']), fmt_hora($c['hora']),
                                 cita_enlace((int) $c['id'])));
                             if ($wa): ?>
-                        <a href="<?= e($wa) ?>" target="_blank" rel="noopener" class="btn btn-sm btn-outline-success" title="Recordatorio por WhatsApp"><i class="bi bi-whatsapp"></i></a>
+                        <a href="<?= e($wa) ?>" target="_blank" rel="noopener" class="btn btn-sm btn-outline-success" title="<?= et('Recordatorio por WhatsApp') ?>"><i class="bi bi-whatsapp"></i></a>
                         <?php endif; endif; ?>
                         <?php if (cita_es_en_linea($c)): ?>
                         <a href="<?= BASE_URL ?>/telemedicina/sala?id=<?= $c['id'] ?>" target="_blank"

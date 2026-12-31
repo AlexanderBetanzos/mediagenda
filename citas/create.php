@@ -74,7 +74,7 @@ include __DIR__ . '/../includes/header.php';
 <h1 class="h3 mb-3 d-flex align-items-center gap-2"><i class="bi bi-calendar-plus"></i> <?= et('Agendar cita') ?> <?= ayuda_btn('citas.nueva') ?></h1>
 
 <?php if ($errores): ?>
-    <div class="alert alert-danger"><ul class="mb-0"><?php foreach ($errores as $e) echo '<li>'.e($e).'</li>'; ?></ul></div>
+    <div class="alert alert-danger"><ul class="mb-0"><?php foreach ($errores as $e) echo '<li>'.e(aviso((string) $e)).'</li>'; ?></ul></div>
 <?php endif; ?>
 
 <form method="post" class="cita-form">

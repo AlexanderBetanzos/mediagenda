@@ -14,18 +14,18 @@ header('Content-Type: application/json; charset=utf-8');
 function reply(array $data): void { echo json_encode($data); exit; }
 
 if (!mp_configurado()) {
-    reply(['ok' => false, 'error' => 'El pago en línea no está disponible.']);
+    reply(['ok' => false, 'error' => aviso('El pago en línea no está disponible.')]);
 }
 
 $input = json_decode(file_get_contents('php://input'), true);
 if (!is_array($input)) {
-    reply(['ok' => false, 'error' => 'Solicitud inválida.']);
+    reply(['ok' => false, 'error' => aviso('Solicitud inválida.')]);
 }
 
 // CSRF: la petición es JSON, validamos manualmente.
 if (!hash_equals(csrf_token(), (string) ($input['csrf'] ?? ''))) {
     http_response_code(419);
-    reply(['ok' => false, 'error' => 'Sesión expirada. Recarga la página.']);
+    reply(['ok' => false, 'error' => aviso('Sesión expirada. Recarga la página.')]);
 }
 
 $plan   = preg_replace('/[^a-z]/', '', (string) ($input['plan'] ?? ''));
@@ -33,10 +33,10 @@ $token  = (string) ($input['token'] ?? '');
 $planes = planes_mp();
 
 if (!isset($planes[$plan])) {
-    reply(['ok' => false, 'error' => 'Plan no válido.']);
+    reply(['ok' => false, 'error' => aviso('Plan no válido.')]);
 }
 if ($token === '') {
-    reply(['ok' => false, 'error' => 'No se recibió la tarjeta. Inténtalo de nuevo.']);
+    reply(['ok' => false, 'error' => aviso('No se recibió la tarjeta. Inténtalo de nuevo.')]);
 }
 
 try {
@@ -56,7 +56,7 @@ try {
         ->execute([$pre['id'], $estado ?: 'pending', tenant_id()]);
     reply(['ok' => true, 'redirect' => BASE_URL . '/pagos/retorno?preapproval_id=' . rawurlencode($pre['id'])]);
 } catch (MpException $e) {
-    reply(['ok' => false, 'error' => $e->getMessage()]);
+    reply(['ok' => false, 'error' => aviso($e->getMessage())]);
 } catch (Throwable $e) {
-    reply(['ok' => false, 'error' => 'No se pudo procesar el pago. Inténtalo de nuevo.']);
+    reply(['ok' => false, 'error' => aviso('No se pudo procesar el pago. Inténtalo de nuevo.')]);
 }

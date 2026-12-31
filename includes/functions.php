@@ -408,6 +408,52 @@ function t(string $texto): string
 function et(string $texto): string { return e(t($texto)); }
 
 /**
+ * Traduce un aviso ya armado (flash, error de formulario, título). En español
+ * lo devuelve intacto; en inglés busca la frase completa y, si lleva datos
+ * (nombres, montos, folios), el patrón que le corresponde.
+ */
+function aviso(string $m): string
+{
+    if (idioma_actual() !== 'en') return $m;
+    $x = t($m);
+    if ($x !== $m) return $x;
+    static $pat = [
+        '/^¡Bienvenido\(a\), (.+)!$/u' => 'Welcome, %s!',
+        '/^¡Tu consultorio fue creado! Tienes (\d+) días de prueba gratis\.$/u' => 'Your clinic has been created! You have a %s-day free trial.',
+        '/^Consulta guardada, pero el archivo no se adjuntó: (.+)$/us' => 'Visit saved, but the file was not attached: %s',
+        '/^No se pudo subir la foto: (.+)$/us' => 'The photo could not be uploaded: %s',
+        '/^No se pudo cancelar: (.+)$/us' => 'Could not cancel: %s',
+        '/^No se pudo iniciar el pago[:.] (.+)$/us' => 'The payment could not be started: %s',
+        '/^Estudio marcado como (.+)\.$/u' => 'Study marked as %s.',
+        '/^Orden marcada como (.+)\.$/u' => 'Order marked as %s.',
+        '/^Factura marcada como (.+)\.$/u' => 'Invoice marked as %s.',
+        '/^Factura (\S+) creada\.$/u' => 'Invoice %s created.',
+        '/^Venta cobrada · (.+)$/u' => 'Sale charged · %s',
+        '/^Se agregaron (\d+) plantillas por especialidad\.$/u' => '%s specialty templates were added.',
+        '/^Se agendaron (\d+) citas\.$/u' => '%s appointments were booked.',
+        '/^Estado de la cita actualizado a “(.+)”\.$/u' => 'Appointment status updated to “%s”.',
+        '/^El abono no puede ser mayor que el saldo: (.+)$/u' => 'The payment cannot be greater than the balance: %s',
+        '/^Abono registrado: (.+)$/u' => 'Payment recorded: %s',
+        '/^Cuestionario previo pasado al expediente \((.+)$/u' => 'Pre-visit questionnaire copied to the record (%s',
+        '/^El archivo supera el máximo de (.+)$/u' => 'The file exceeds the maximum of %s',
+        '/^Error de conexión con Mercado Pago: (.+)$/us' => 'Connection error with Mercado Pago: %s',
+        '/^Mercado Pago respondió error: (.+)$/us' => 'Mercado Pago returned an error: %s',
+        '/^No se pudo conectar con WhatsApp: (.+)$/us' => 'Could not connect to WhatsApp: %s',
+        '/^No se pudo conectar con el servicio de IA: (.+)$/us' => 'Could not connect to the AI service: %s',
+        '/^Tu e\.firma venció el (.+)$/u' => 'Your e.firma expired on %s',
+    ];
+    foreach ($pat as $re => $en) {
+        if (preg_match($re, $m, $c)) {
+            $d = $c[1];
+            $y = aviso($d);
+            if ($y === $d) { $y = t(mb_strtoupper(mb_substr($d, 0, 1)) . mb_substr($d, 1)); $y = $y === mb_strtoupper(mb_substr($d, 0, 1)) . mb_substr($d, 1) ? $d : mb_strtolower($y); }
+            return sprintf($en, $y);
+        }
+    }
+    return $m;
+}
+
+/**
  * Selector de idioma ES | EN (guarda la cookie 'lang' y recarga). No depende de
  * ningún script de la página, así que sirve en cualquier pantalla.
  * $flotante: fijo arriba a la derecha (login, registro y demás accesos).
@@ -615,6 +661,8 @@ function get_flash(): array
 {
     $f = $_SESSION['flash'] ?? [];
     unset($_SESSION['flash']);
+    foreach ($f as &$x) $x['msg'] = aviso((string) $x['msg']);
+    unset($x);
     return $f;
 }
 

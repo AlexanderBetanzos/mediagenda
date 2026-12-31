@@ -73,7 +73,7 @@ $v = fn($k) => e((string) ($s[$k] ?? ''));
 </ol></nav>
 <h1 class="h3 mb-3"><?= $id ? et('Editar servicio') : et('Nuevo servicio') ?></h1>
 
-<?php if ($errores): ?><div class="alert alert-danger"><ul class="mb-0"><?php foreach ($errores as $err) echo '<li>'.e($err).'</li>'; ?></ul></div><?php endif; ?>
+<?php if ($errores): ?><div class="alert alert-danger"><ul class="mb-0"><?php foreach ($errores as $err) echo '<li>'.e(aviso((string) $err)).'</li>'; ?></ul></div><?php endif; ?>
 
 <form method="post" class="card" style="max-width:760px" enctype="multipart/form-data">
     <div class="card-body row g-3">

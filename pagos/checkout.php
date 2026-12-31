@@ -51,7 +51,7 @@ $p = $planes[$plan];
 $u = current_user();
 ?>
 <!doctype html>
-<html lang="es" class="app-light" data-bs-theme="light">
+<html lang="<?= idioma_actual() ?>" class="app-light" data-bs-theme="light">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -71,12 +71,12 @@ $u = current_user();
         <div class="card-body p-4">
             <div class="d-flex justify-content-between align-items-start mb-1">
                 <div>
-                    <h4 class="fw-bold mb-0">Plan <?= e($p['nombre']) ?></h4>
-                    <span class="text-muted small"><?= e($p['descripcion']) ?></span>
+                    <h4 class="fw-bold mb-0"><?= et('Plan') ?> <?= e($p['nombre']) ?></h4>
+                    <span class="text-muted small"><?= et((string) $p['descripcion']) ?></span>
                 </div>
                 <div class="text-end">
                     <div class="h3 fw-bold text-brand mb-0">$<?= number_format($p['precio'], 0) ?></div>
-                    <div class="small text-muted">IVA incluido</div>
+                    <div class="small text-muted"><?= et('IVA incluido') ?></div>
                     <span class="text-muted small">/<?= et('mes') ?></span>
                 </div>
             </div>
@@ -96,7 +96,7 @@ $u = current_user();
 
 <script src="https://sdk.mercadopago.com/js/v2"></script>
 <script>
-const mp = new MercadoPago(<?= json_encode(mp_public_key()) ?>, { locale: 'es-MX' });
+const mp = new MercadoPago(<?= json_encode(mp_public_key()) ?>, { locale: <?= json_encode(idioma_actual() === 'en' ? 'en-US' : 'es-MX') ?> });
 const bricksBuilder = mp.bricks();
 
 bricksBuilder.create('cardPayment', 'cardBrick_container', {
@@ -123,13 +123,13 @@ bricksBuilder.create('cardPayment', 'cardBrick_container', {
                 if (res.ok) {
                     window.location.href = res.redirect;
                 } else {
-                    throw new Error(res.error || 'No se pudo procesar el pago.');
+                    throw new Error(res.error || <?= json_encode(t('No se pudo procesar el pago.')) ?>);
                 }
             })
             .catch(err => {
                 document.getElementById('pay_status').style.display = 'none';
                 const box = document.getElementById('pay_error');
-                box.textContent = err.message || 'No se pudo procesar el pago.';
+                box.textContent = err.message || <?= json_encode(t('No se pudo procesar el pago.')) ?>;
                 box.style.display = 'block';
                 throw err;
             });
@@ -137,7 +137,7 @@ bricksBuilder.create('cardPayment', 'cardBrick_container', {
         onError: (error) => {
             document.getElementById('pay_status').style.display = 'none';
             const box = document.getElementById('pay_error');
-            box.textContent = 'Revisa los datos de tu tarjeta e inténtalo de nuevo.';
+            box.textContent = <?= json_encode(t('Revisa los datos de tu tarjeta e inténtalo de nuevo.')) ?>;
             box.style.display = 'block';
             console.error(error);
         }

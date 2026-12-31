@@ -198,7 +198,7 @@ include __DIR__ . '/../includes/header.php';
             <div class="col-md-6">
                 <label class="form-label"><?= et('Color de acento') ?></label>
                 <div class="input-group">
-                    <input type="color" name="color_acento" class="form-control form-control-color" value="<?= e(color_acento()) ?>" title="Color de marca">
+                    <input type="color" name="color_acento" class="form-control form-control-color" value="<?= e(color_acento()) ?>" title="<?= et('Color de marca') ?>">
                     <input type="text" class="form-control" value="<?= e(color_acento()) ?>" readonly>
                 </div>
                 <div class="form-text"><?= et('Se usa en botones y acentos de la interfaz.') ?></div>
@@ -358,7 +358,7 @@ include __DIR__ . '/../includes/header.php';
                 <input type="text" name="telefono" class="form-control" value="<?= e(cfg('telefono')) ?>">
             </div>
             <div class="col-md-4">
-                <label class="form-label"><i class="bi bi-whatsapp text-success"></i> WhatsApp</label>
+                <label class="form-label"><i class="bi bi-whatsapp text-success"></i> <?= et('WhatsApp') ?></label>
                 <input type="text" name="whatsapp" class="form-control" value="<?= e(cfg('whatsapp')) ?>"
                        placeholder="<?= e(t('Si es distinto al teléfono')) ?>">
                 <div class="form-text"><?= et('El botón de WhatsApp de tu página pública. Si lo dejas vacío, se usa el teléfono.') ?></div>

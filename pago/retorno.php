@@ -11,7 +11,7 @@ require_once __DIR__ . '/../includes/cobros.php';
 $cobro = cobro_por_token((string) ($_GET['t'] ?? ''));
 if (!$cobro) {
     http_response_code(404);
-    die('Enlace no válido.');
+    die(e(aviso('Enlace no válido.')));
 }
 tenant_forzar((int) $cobro['consultorio_id']);
 
@@ -29,11 +29,11 @@ $marca    = marca_nombre();
 $acento   = color_acento();
 ?>
 <!doctype html>
-<html lang="es">
+<html lang="<?= idioma_actual() ?>">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title><?= $pagado ? 'Pago recibido' : 'Pago en proceso' ?> · <?= e($marca) ?></title>
+    <title><?= $pagado ? et('Pago recibido') : et('Pago en proceso') ?> · <?= e($marca) ?></title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
     <style>
@@ -44,6 +44,7 @@ $acento   = color_acento();
     </style>
 </head>
 <body>
+<?= idioma_selector('', true) ?>
 <div class="hoja w-100">
     <?php if (cfg('marca_logo')): ?>
         <img src="<?= e(cfg('marca_logo')) ?>" alt="<?= e($marca) ?>" style="max-height:48px;max-width:180px;width:auto;object-fit:contain" class="mb-3">
@@ -51,17 +52,17 @@ $acento   = color_acento();
 
     <?php if ($pagado): ?>
         <i class="bi bi-check-circle-fill text-success" style="font-size:3rem"></i>
-        <h1 class="h4 mt-3">¡Pago recibido!</h1>
+        <h1 class="h4 mt-3"><?= et('¡Pago recibido!') ?></h1>
         <div class="monto text-success"><?= fmt_money($cobro['monto']) ?></div>
         <p class="text-muted"><?= e($cobro['concepto']) ?></p>
-        <p class="small text-muted mb-0">Ya puedes cerrar esta página. <?= e($marca) ?> lo tiene registrado.</p>
+        <p class="small text-muted mb-0"><?= et('Tu pago quedó registrado.') ?> <?= et('Ya puedes cerrar esta página.') ?></p>
 
     <?php elseif ($estadoMp === 'rejected' || $estadoMp === 'failure'): ?>
         <i class="bi bi-x-circle-fill text-danger" style="font-size:3rem"></i>
-        <h1 class="h4 mt-3">El pago no se completó</h1>
-        <p class="text-muted">No se realizó ningún cargo. Puedes intentarlo de nuevo.</p>
+        <h1 class="h4 mt-3"><?= et('El pago no se completó') ?></h1>
+        <p class="text-muted"><?= et('No se realizó ningún cargo. Puedes intentarlo de nuevo.') ?></p>
         <a href="<?= e(cobro_url($cobro)) ?>" class="btn btn-primary" style="background:<?= $acento ?>;border-color:<?= $acento ?>">
-            Reintentar
+            <?= et('Reintentar') ?>
         </a>
 
     <?php elseif (($_GET['via'] ?? '') === 'stripe'): ?>
@@ -71,11 +72,11 @@ $acento   = color_acento();
 
     <?php else: ?>
         <i class="bi bi-hourglass-split text-warning" style="font-size:3rem"></i>
-        <h1 class="h4 mt-3">Pago en proceso</h1>
+        <h1 class="h4 mt-3"><?= et('Pago en proceso') ?></h1>
         <p class="text-muted">
-            Mercado Pago está confirmando la operación. En cuanto se acredite, el consultorio lo verá reflejado.
+            <?= et('Mercado Pago está confirmando la operación. En cuanto se acredite, el consultorio lo verá reflejado.') ?>
         </p>
-        <p class="small text-muted mb-0">Puedes cerrar esta página.</p>
+        <p class="small text-muted mb-0"><?= et('Puedes cerrar esta página.') ?></p>
     <?php endif; ?>
 </div>
 </body>
