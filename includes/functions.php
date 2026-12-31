@@ -721,6 +721,17 @@ function require_login(): void
     asegurar_esquema_fotos();
     asegurar_esquema_agenda();
     asegurar_esquema_medicos();
+    // Canceló y ya terminó lo que pagó: se cierra aquí, sin depender del cron.
+    if (!defined('ALLOW_INACTIVE') && !es_superadmin()) {
+        $t = tenant();
+        if (in_array($t['mp_estado'] ?? '', ['cancelled', 'paused', 'pending'], true) && ($t['estado'] ?? '') === 'activa'
+            && !empty($t['proximo_cobro']) && $t['proximo_cobro'] < date('Y-m-d')
+            && time() - (int) ($_SESSION['suscripcion_revisada'] ?? 0) > 3600) {   // una consulta por hora como mucho
+            $_SESSION['suscripcion_revisada'] = time();
+            require_once __DIR__ . '/mercadopago.php';
+            if (mp_por_cerrar($t)) { mp_cerrar_vencida((int) $t['id']); tenant(true); modulos_activos(true); }
+        }
+    }
     // Gating de suscripción: si la prueba venció o el consultorio está suspendido,
     // se bloquea el acceso (salvo páginas que declaran ALLOW_INACTIVE, p. ej.
     // la pantalla de suscripción o el cierre de sesión).

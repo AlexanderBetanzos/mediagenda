@@ -351,11 +351,15 @@ function mp_sincronizar(array $pre): ?int
     $estado = $pre['status'] ?? '';
     $pdo = db();
 
-    // Si ya paga con Stripe, los avisos de su suscripción vieja de Mercado Pago no cuentan.
-    if ($estado !== 'authorized') {
-        $st = $pdo->prepare('SELECT mp_suscripcion_id FROM consultorios WHERE id=?');
-        $st->execute([$cid]);
-        if (strncmp((string) $st->fetchColumn(), 'sub_', 4) === 0) return $cid;
+    // ¿El aviso es de la suscripción que usa hoy, o de una anterior?
+    $st = $pdo->prepare('SELECT mp_suscripcion_id, mp_estado FROM consultorios WHERE id=?');
+    $st->execute([$cid]);
+    $hoy   = $st->fetch() ?: [];
+    $subId = (string) ($hoy['mp_suscripcion_id'] ?? '');
+    $otra  = $subId !== '' && $subId !== (string) ($pre['id'] ?? '');
+    if ($estado !== 'authorized' && $otra
+        && (strncmp($subId, 'sub_', 4) === 0 || ($hoy['mp_estado'] ?? '') === 'authorized')) {
+        return $cid;   // ya paga con otra (de Stripe o de Mercado Pago): la vieja no cuenta
     }
 
     // Estado anterior (para detectar una activación NUEVA y no duplicar correos).
@@ -379,7 +383,10 @@ function mp_sincronizar(array $pre): ?int
         $pagadoHasta = mp_pagado_hasta($pre);
         $pdo->prepare("UPDATE consultorios SET mp_estado=?,
                           proximo_cobro = CASE WHEN ? IS NOT NULL AND (proximo_cobro IS NULL OR proximo_cobro < ?) THEN ? ELSE proximo_cobro END
-                       WHERE id=?")->execute([$estado, $pagadoHasta, $pagadoHasta, $pagadoHasta, $cid]);
+                       WHERE id=?")->execute([
+                           // 'terminada' (ya se cerró) no regresa: volvería a cerrar una cuenta reactivada a mano.
+                           $otra || ($hoy['mp_estado'] ?? '') === 'terminada' ? $hoy['mp_estado'] : $estado,
+                           $pagadoHasta, $pagadoHasta, $pagadoHasta, $cid]);
     } else {
         $pdo->prepare("UPDATE consultorios SET mp_suscripcion_id=?, mp_estado=? WHERE id=?")
             ->execute([$pre['id'] ?? null, $estado, $cid]);
@@ -411,6 +418,59 @@ function mp_pagado_hasta(array $pre): ?string
     $dia = (int) date('j', $base);
     $mes = strtotime(date('Y-m-01', $base) . " +$frec months");
     return date('Y-m-', $mes) . str_pad((string) min($dia, (int) date('t', $mes)), 2, '0', STR_PAD_LEFT);
+}
+
+/** ¿Suscripción de Mercado Pago sin renovar y con el periodo pagado ya vencido, pero la cuenta sigue abierta? */
+function mp_por_cerrar(?array $c): bool
+{
+    return $c && (int) $c['id'] !== 1 && ($c['estado'] ?? '') === 'activa' && !es_programa_social($c)
+        && in_array($c['mp_estado'] ?? '', ['cancelled', 'paused', 'pending'], true)
+        && !empty($c['mp_suscripcion_id']) && strncmp($c['mp_suscripcion_id'], 'sub_', 4) !== 0
+        && !empty($c['proximo_cobro']) && $c['proximo_cobro'] < date('Y-m-d');
+}
+
+/**
+ * Cierra la cuenta de quien canceló cuando termina lo que pagó. Antes de cerrar
+ * se confirma con Mercado Pago; si no responde, la cuenta sigue abierta y se
+ * intenta después. A quien reactivaste a mano se le respeta el acceso.
+ * Cada suscripción se cierra una sola vez (mp_estado = 'terminada').
+ * Devuelve 'cerrada', 'manual', 'vigente' o 'sin_respuesta'.
+ */
+function mp_cerrar_vencida(int $cid): string
+{
+    $leer = function () use ($cid) {
+        $st = db()->prepare('SELECT * FROM consultorios WHERE id = ?');
+        $st->execute([$cid]);
+        return $st->fetch() ?: null;
+    };
+    $c = $leer();
+    if (!mp_por_cerrar($c)) return 'vigente';
+    try { mp_sincronizar(mp_obtener_suscripcion($c['mp_suscripcion_id'])); }
+    catch (Throwable $e) { return 'sin_respuesta'; }
+    $c = $leer();   // pudo haber más meses pagados de los que teníamos anotados
+    if (!mp_por_cerrar($c)) return 'vigente';
+
+    // ¿La activaste a mano desde la consola durante el último mes pagado o después?
+    try {
+        $st = db()->prepare("SELECT 1 FROM auditoria WHERE consultorio_id = ? AND entidad = 'consultorio'
+                             AND ((accion IN ('activar','plan_cambiar') AND creado_en >= ?)
+                               OR (accion = 'consultorio_editar' AND creado_en > ?)) LIMIT 1");
+        $st->execute([$cid, date('Y-m-d', strtotime($c['proximo_cobro'] . ' -31 days')), $c['proximo_cobro'] . ' 23:59:59']);
+        $manual = (bool) $st->fetchColumn();
+    } catch (Throwable $e) { return 'sin_respuesta'; }
+
+    $up = db()->prepare("UPDATE consultorios SET estado = ?, mp_estado = 'terminada' WHERE id = ? AND estado = 'activa' AND mp_estado = ?");
+    $up->execute([$manual ? 'activa' : 'expirada', $cid, $c['mp_estado']]);
+    if (!$up->rowCount()) return 'vigente';
+    if ($manual) return 'manual';
+    auditar('suscripcion_terminada', 'consultorio', $cid, 'Pagada hasta ' . $c['proximo_cobro'], $cid, ['nombre' => 'Sistema']);
+    try {
+        require_once __DIR__ . '/correo.php';
+        correo_aviso_plataforma('Suscripción terminada: ' . $c['nombre'], 'Se cerró una cuenta que canceló',
+            ['Consultorio' => $c['nombre'], 'Correo' => $c['email'] ?? '', 'Pagada hasta' => fmt_fecha($c['proximo_cobro']),
+             'Sus datos' => 'Se conservan. Puede volver a suscribirse, o la reactivas en la consola.'], 'Suscripción');
+    } catch (Throwable $e) {}
+    return 'cerrada';
 }
 
 /**

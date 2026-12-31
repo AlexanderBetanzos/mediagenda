@@ -60,3 +60,12 @@ foreach ($subs as $s) {
     usleep(200000);   // sin ráfagas contra la API
 }
 echo "Total: $ok sincronizadas, $err con error.\n";
+
+// Canceladas cuyo periodo pagado ya terminó: se cierran (previa consulta a Mercado Pago).
+if (mp_configurado()) {
+    foreach (db()->query("SELECT * FROM consultorios WHERE estado = 'activa' AND mp_estado IN ('cancelled','paused','pending')")->fetchAll() as $c) {
+        if (!mp_por_cerrar($c)) continue;
+        echo "#{$c['id']} {$c['nombre']}: periodo terminado, " . mp_cerrar_vencida((int) $c['id']) . "\n";
+        usleep(200000);
+    }
+}
