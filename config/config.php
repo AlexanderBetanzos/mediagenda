@@ -97,6 +97,46 @@ error_reporting(E_ALL);
 ini_set('display_errors', ($__debug || $__local) ? '1' : '0');
 
 /**
+ * Abre la conexión. Si MySQL está saturado (muchas visitas a la vez), espera un
+ * momento y reintenta; con credenciales malas falla de inmediato.
+ */
+function db_conectar(string $dsn, array $opciones): PDO
+{
+    foreach ([150, 350, 700, 1200, 0] as $ms) {
+        try {
+            return new PDO($dsn, DB_USER, DB_PASS, $opciones);
+        } catch (PDOException $e) {
+            // 1040/1203/1226: límite de conexiones.
+            $cod = (int) ($e->errorInfo[1] ?? $e->getCode());
+            if (!$ms || !in_array($cod, [1040, 1203, 1226], true)) throw $e;
+            usleep(($ms + random_int(0, 150)) * 1000);
+        }
+    }
+    throw new PDOException('Sin conexión');
+}
+
+/**
+ * Responde 503 (no 200): así Mercado Pago y Stripe reintentan sus avisos y los
+ * buscadores no guardan el error. El detalle va a la bitácora, no a la pantalla.
+ */
+function db_sin_conexion(PDOException $e): void
+{
+    error_log('MediOS sin base de datos: ' . $e->getMessage()
+        . (SECRETS_LOADED ? '' : ' · NO se encontró mediagenda_secrets.php fuera de public_html'));
+    if (PHP_SAPI === 'cli') { fwrite(STDERR, 'Error de conexión a la base de datos: ' . $e->getMessage() . "\n"); exit(1); }
+    if (!headers_sent()) {
+        http_response_code(503);
+        header('Retry-After: 10');
+        header('Cache-Control: no-store');
+        header('Content-Type: text/html; charset=UTF-8');
+    }
+    exit('<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>MediOS</title>'
+        . '<p style="font:16px system-ui;max-width:30rem;margin:20vh auto;padding:0 1rem;text-align:center">'
+        . 'Hay mucha actividad en este momento. Espera unos segundos y recarga la página.<br><br>'
+        . '<span lang="en">We are very busy right now. Please wait a few seconds and reload the page.</span></p>');
+}
+
+/**
  * Devuelve una única instancia de PDO (patrón singleton simple).
  */
 function db(): PDO
@@ -105,7 +145,7 @@ function db(): PDO
     if ($pdo === null) {
         $dsn = sprintf('mysql:host=%s;dbname=%s;charset=%s', DB_HOST, DB_NAME, DB_CHARSET);
         try {
-            $pdo = new PDO($dsn, DB_USER, DB_PASS, [
+            $pdo = db_conectar($dsn, [
                 PDO::ATTR_ERRMODE            => PDO::ERRMODE_EXCEPTION,
                 PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
                 PDO::ATTR_EMULATE_PREPARES   => false,
@@ -116,11 +156,7 @@ function db(): PDO
             // PHP; si no, las fechas salían en la zona del servidor (UTC).
             try { $pdo->exec("SET time_zone = '-06:00'"); } catch (Throwable $e) { /* sin permiso: se ignora */ }
         } catch (PDOException $e) {
-            $hint = SECRETS_LOADED
-                ? 'Se encontró el archivo de secretos, pero las credenciales MySQL no son válidas '
-                  . '(revisa DB_USER / DB_PASS / DB_NAME).'
-                : 'NO se encontró mediagenda_secrets.php fuera de public_html (revisa su ubicación).';
-            die('Error de conexión a la base de datos. ' . $hint);
+            db_sin_conexion($e);
         }
     }
     return $pdo;
