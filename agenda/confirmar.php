@@ -73,6 +73,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             else $reembolso = 'no';
         } elseif ($cobroCita && $cobroCita['estado'] === 'pendiente') {
             db()->prepare("UPDATE cobros SET estado = 'cancelado' WHERE id = ?")->execute([$cobroCita['id']]);
+            stripe_t_expirar($cobroCita);
         }
         $hecho = 'cancelada';
         $c['estado'] = 'cancelada';
@@ -158,7 +159,7 @@ $badgeCls = $cancelada ? 'ag-badge-off' : 'ag-badge-ok';
                 <?php endif; ?>
             <?php endif; ?>
 
-            <?php if ($reembolso === 'ok'): ?><div class="alert alert-success small"><i class="bi bi-arrow-counterclockwise"></i> <?= et('Te devolvimos tu pago por Mercado Pago. Puede tardar unos días en reflejarse según tu banco.') ?></div>
+            <?php if ($reembolso === 'ok'): ?><div class="alert alert-success small"><i class="bi bi-arrow-counterclockwise"></i> <?= et('Te devolvimos tu pago. Puede tardar unos días en reflejarse según tu banco.') ?></div>
             <?php elseif ($reembolso === 'error'): ?><div class="alert alert-warning small"><?= et('No pudimos devolver tu pago automáticamente; el consultorio lo revisará y te contactará.') ?></div>
             <?php elseif ($reembolso === 'no'): ?><div class="alert alert-light border small"><?= e(agenda_pago_politica()) ?></div><?php endif; ?>
             <?php if ($abierta && !empty($c['pago_requerido']) && ($c['pago_estado'] ?? '') === 'pendiente' && $cobroCita && $cobroCita['estado'] === 'pendiente'): ?>

@@ -64,6 +64,11 @@ $acento   = color_acento();
             Reintentar
         </a>
 
+    <?php elseif (($_GET['via'] ?? '') === 'stripe'): ?>
+        <i class="bi bi-hourglass-split text-warning" style="font-size:3rem"></i>
+        <h1 class="h4 mt-3"><?= et('Pago en proceso') ?></h1>
+        <p class="text-muted"><?= et('Stripe está confirmando la operación. En cuanto se acredite, el consultorio lo verá reflejado.') ?></p>
+
     <?php else: ?>
         <i class="bi bi-hourglass-split text-warning" style="font-size:3rem"></i>
         <h1 class="h4 mt-3">Pago en proceso</h1>

@@ -23,9 +23,9 @@ $duracion = max(10, (int) cfg('agenda_online_duracion', '30'));
 $agMaxDias = max(1, (int) cfg('agenda_online_dias', '30'));
 
 // Precio de la cita para el render (0 = no se cobra por reservar). Solo cuenta
-// si además el consultorio tiene Mercado Pago configurado.
+// si además el consultorio tiene Mercado Pago o Stripe configurado.
 $agPrecio = round((float) cfg('agenda_online_precio', '0'), 2);
-$agCobra  = $agPrecio > 0 && mp_tenant_habilitado();
+$agCobra  = $agPrecio > 0 && pago_linea_habilitado();
 // Para el aviso del formulario: lo que pagaría un paciente nuevo.
 $agPagoInfo = agenda_pago_calcular($agPrecio, null);
 
@@ -130,7 +130,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['accion'] ?? '') === 'reser
                     'INSERT INTO pacientes (consultorio_id, nombre, apellidos, telefono, email)
                      VALUES (?,?,?,?,?)'
                 )->execute([(int) $con['id'], mb_substr($nombre, 0, 120), mb_substr($apellidos, 0, 120),
-                            mb_substr($tel, 0, 10), mb_substr($email, 0, 150) ?: null]);
+                            mb_substr($tel, 0, 15), mb_substr($email, 0, 150) ?: null]);
                 $pac = (int) $pdo->lastInsertId();
             }
 

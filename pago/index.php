@@ -22,6 +22,15 @@ if ($cobro) {
     $paciente = $st->fetch() ?: [];
 }
 
+if ($cobro && ($_GET['ir'] ?? '') === 'stripe' && $cobro['estado'] === 'pendiente' && stripe_t_habilitado()) {
+    try {
+        header('Location: ' . stripe_t_url_pago($cobro, $paciente ?: []));
+        exit;
+    } catch (Throwable $e) {
+        $error = t('No se pudo iniciar el pago.') . ' ' . $e->getMessage();
+    }
+}
+
 /* Ir a pagar: se genera la preferencia la primera vez y se guarda, para que
    recargar el enlace no cree una preferencia nueva en cada visita. */
 if ($cobro && ($_GET['ir'] ?? '') === '1' && $cobro['estado'] === 'pendiente') {
@@ -104,6 +113,14 @@ $acento = $cobro ? color_acento() : '#2563eb';
             <p class="mb-1"><?= e($cobro['concepto']) ?></p>
             <div class="monto acento mb-4"><?= fmt_money($cobro['monto']) ?></div>
 
+            <?php if (stripe_t_habilitado()): ?>
+                <a href="?t=<?= e($cobro['token']) ?>&ir=stripe" class="btn btn-primary btn-lg w-100 mb-2"
+                   style="background:<?= $acento ?>;border-color:<?= $acento ?>">
+                    <i class="bi bi-credit-card-2-front"></i> <?= mp_tenant_habilitado() ? et('Pagar con Stripe') : et('Pagar con tarjeta') ?>
+                </a>
+                <p class="small text-muted text-center mb-3"><i class="bi bi-lock"></i> <?= et('El pago lo procesa Stripe. No guardamos los datos de tu tarjeta.') ?>
+                    <?php if (stripe_t_es_prueba()): ?><br><span class="text-warning-emphasis"><?= et('Modo de pruebas: no se cobrará dinero real.') ?></span><?php endif; ?></p>
+            <?php endif; ?>
             <?php if (mp_tenant_habilitado()): ?>
                 <a href="?t=<?= e($cobro['token']) ?>&ir=1" class="btn btn-primary btn-lg w-100"
                    style="background:<?= $acento ?>;border-color:<?= $acento ?>">
@@ -117,7 +134,7 @@ $acento = $cobro ? color_acento() : '#2563eb';
                 <p class="small text-muted text-center mt-3 mb-0">
                     <i class="bi bi-lock"></i> El pago lo procesa Mercado Pago. No guardamos los datos de tu tarjeta.
                 </p>
-            <?php else: ?>
+            <?php elseif (!stripe_t_habilitado()): ?>
                 <div class="alert alert-warning mb-0">
                     <i class="bi bi-exclamation-triangle"></i>
                     El consultorio aún no tiene activo el pago en línea. Contáctalo para pagar por otro medio.

@@ -1,11 +1,12 @@
 <?php
 /**
  * Cobros en línea: petición de pago con token público, pagada con la cuenta de
- * Mercado Pago del consultorio. Al confirmarse, si el cobro venía de un
+ * Mercado Pago o de Stripe del consultorio. Al confirmarse, si el cobro venía de un
  * presupuesto, se registra el abono correspondiente.
  */
 require_once __DIR__ . '/functions.php';
 require_once __DIR__ . '/mercadopago.php';
+require_once __DIR__ . '/stripe_cobros.php';
 
 /**
  * Crea un cobro pendiente y devuelve su id.
@@ -67,12 +68,15 @@ function cobro_url(array $cobro): string
 function cobro_marcar_pagado(array $cobro, string $payment_id): bool
 {
     $pdo = db();
+    require_once __DIR__ . '/agenda_pago.php';
+    asegurar_agenda_pago();   // el UPDATE usa citas.pago_estado; antes de la transacción (es DDL)
     $pdo->beginTransaction();
     try {
         $upd = $pdo->prepare(
             "UPDATE cobros SET estado = 'pagado', mp_payment_id = ?, pagado_en = NOW()
-             WHERE id = ? AND estado = 'pendiente'"
-        );
+             WHERE id = ? AND (estado = 'pendiente' OR (estado = 'cancelado' AND EXISTS (
+                 SELECT 1 FROM citas WHERE citas.id = cobros.cita_id AND citas.pago_estado = 'vencido')))"
+        );   // lo segundo: pagó cuando su horario ya se había liberado (agenda_pago_recibido decide)
         $upd->execute([$payment_id, (int) $cobro['id']]);
         if ($upd->rowCount() === 0) {   // ya estaba pagado o cancelado
             $pdo->commit();
@@ -86,7 +90,7 @@ function cobro_marcar_pagado(array $cobro, string $payment_id): bool
                  VALUES (?,?,?,?,?,?,?,NULL,?)'
             )->execute([
                 (int) $cobro['consultorio_id'], (int) $cobro['presupuesto_id'], date('Y-m-d'),
-                $cobro['monto'], 'Mercado Pago', $payment_id, 'Pago en línea', (int) $cobro['id'],
+                $cobro['monto'], es_pago_stripe($payment_id) ? 'Stripe' : 'Mercado Pago', $payment_id, 'Pago en línea', (int) $cobro['id'],
             ]);
         }
 
@@ -100,6 +104,7 @@ function cobro_marcar_pagado(array $cobro, string $payment_id): bool
         }
 
         $pdo->commit();
+        if (!es_pago_stripe($payment_id)) stripe_t_expirar($cobro);   // que no lo pague otra vez en Stripe
         // Cita con anticipo: marcar el pago (y resolver pagos que llegaron tarde).
         if (!empty($cobro['cita_id'])) {
             try { require_once __DIR__ . '/agenda_pago.php'; agenda_pago_recibido($cobro); } catch (Throwable $e) {}

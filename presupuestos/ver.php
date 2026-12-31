@@ -122,7 +122,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
     if ($accion === 'cobro') {
         if (!has_role('admin', 'recepcion')) { http_response_code(403); die('Sin permiso.'); }
-        if (!mp_tenant_habilitado()) {
+        if (!pago_linea_habilitado()) {
             flash(t('Primero configura el pago en línea en Configuración.'), 'warning');
             redirect('/presupuestos/ver?id=' . $id);
         }
@@ -146,6 +146,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         db()->prepare("UPDATE cobros SET estado = 'cancelado'
                        WHERE id = ? AND presupuesto_id = ? AND consultorio_id = ? AND estado = 'pendiente'")
             ->execute([(int) ($_POST['cobro_id'] ?? 0), $id, tenant_id()]);
+        if ($cb = cobro_por_id((int) ($_POST['cobro_id'] ?? 0))) { if ($cb['estado'] === 'cancelado') stripe_t_expirar($cb); }
         auditar('cobro_cancelar', 'presupuesto', $id);
         flash(t('Link de pago cancelado.'), 'warning');
         redirect('/presupuestos/ver?id=' . $id);
@@ -369,7 +370,7 @@ include __DIR__ . '/../includes/header.php';
         <div class="card mb-3">
             <div class="card-header"><i class="bi bi-link-45deg"></i> <?= et('Cobro en línea') ?></div>
             <div class="card-body">
-                <?php if (!mp_tenant_habilitado()): ?>
+                <?php if (!pago_linea_habilitado()): ?>
                     <p class="small text-muted mb-2">
                         <?= et('Genera un link para que el paciente pague con tarjeta desde su celular.') ?>
                     </p>
@@ -390,7 +391,7 @@ include __DIR__ . '/../includes/header.php';
                             <button class="btn btn-primary btn-sm w-100"><i class="bi bi-link-45deg"></i> <?= et('Generar link') ?></button>
                         </div>
                     </form>
-                    <?php if (mp_tenant_es_sandbox()): ?>
+                    <?php if (pago_linea_es_prueba()): ?>
                     <div class="form-text text-warning mt-2"><i class="bi bi-cone-striped"></i> <?= et('Credenciales de prueba: no se cobra dinero real.') ?></div>
                     <?php endif; ?>
                 <?php endif; ?>

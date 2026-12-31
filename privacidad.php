@@ -114,7 +114,7 @@ $waTexto     = preg_replace('/^52/', '', $wa);
         <li><strong>Hostinger</strong>: hospedaje del sistema y de la base de datos, y envío de correos. Sus servidores
             pueden estar fuera de México.</li>
         <li><strong>Mercado Pago</strong> (en México) y <strong>Stripe</strong> (en los demás países): cobro de la suscripción. Si el consultorio conecta su propia cuenta de
-            Mercado Pago para cobrar a sus pacientes, el pago va directo a esa cuenta.</li>
+            Mercado Pago o de Stripe para cobrar a sus pacientes, el pago va directo a esa cuenta.</li>
         <li><strong>Anthropic</strong> (IA clínica): solo cuando el médico usa la función de estructurar la consulta
             con IA, se envía el texto que dictó o pegó para devolverlo ordenado en los campos de la consulta.</li>
         <li><strong>Jitsi</strong> (videoconsulta): la llamada se realiza en el servidor de videollamadas que tenga

@@ -44,7 +44,7 @@ $secciones = [
         ['Recetas verificables', 'El QR de cada receta confirma que el consultorio la emitió. Para ver los medicamentos se pide la fecha de nacimiento del paciente.'],
         ['Enlaces privados', 'Los enlaces que reciben los pacientes (confirmar cita, recetas, portal) usan claves aleatorias de 128 bits, imposibles de adivinar.'],
         ['Videoconsulta', 'Funciona con WebRTC, que cifra el audio y el video en tránsito (DTLS-SRTP). El sistema no graba las videoconsultas.'],
-        ['Pagos', 'Los pagos con tarjeta los procesa Mercado Pago. Los datos de la tarjeta nunca pasan por nuestro sistema ni se guardan en él.'],
+        ['Pagos', 'Los pagos con tarjeta los procesan Mercado Pago o Stripe. Los datos de la tarjeta nunca pasan por nuestro sistema ni se guardan en él.'],
     ]],
     ['bi-box-arrow-up', 'Tus datos son tuyos', [
         ['Descárgalos cuando quieras', 'El administrador descarga toda la información de su consultorio en un archivo ZIP desde Configuración, sin pedirnos permiso.'],

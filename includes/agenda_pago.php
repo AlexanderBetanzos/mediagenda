@@ -11,7 +11,7 @@
  * Aplica a todos o solo a pacientes nuevos (agenda_pago_aplica).
  *
  * Reembolso: si el paciente cancela con al menos agenda_reembolso_horas de
- * anticipación (0 = nunca automático), se le devuelve por Mercado Pago.
+ * anticipación (0 = nunca automático), se le devuelve por donde pagó.
  */
 require_once __DIR__ . '/functions.php';
 require_once __DIR__ . '/mercadopago.php';
@@ -47,7 +47,7 @@ function agenda_pago_modo(): string
  */
 function agenda_pago_calcular(float $precio, ?int $pacienteId): ?array
 {
-    if ($precio <= 0 || !mp_tenant_habilitado()) return null;
+    if ($precio <= 0 || !pago_linea_habilitado()) return null;
     $modo = agenda_pago_modo();
     if ($modo === 'opcional') return ['monto' => $precio, 'obligatorio' => false, 'precio' => $precio];
     if (cfg('agenda_pago_aplica', 'todos') === 'nuevos' && $pacienteId) {
@@ -101,13 +101,15 @@ function agenda_liberar_vencidas(?int $tid = null): int
     return $n;
 }
 
-/** Devuelve por Mercado Pago lo pagado en un cobro (requiere tenant forzado). */
+/** Devuelve por Mercado Pago o Stripe lo pagado en un cobro (requiere tenant forzado). */
 function cobro_reembolsar(array $cobro, string $motivo): bool
 {
     asegurar_agenda_pago();
     if ($cobro['estado'] !== 'pagado' || empty($cobro['mp_payment_id']) || !empty($cobro['reembolso_en'])) return false;
     try {
-        $r = mp_tenant_request('POST', '/v1/payments/' . rawurlencode($cobro['mp_payment_id']) . '/refunds', ['amount' => round((float) $cobro['monto'], 2)]);
+        $r = es_pago_stripe($cobro['mp_payment_id'])
+            ? stripe_request('POST', '/v1/refunds', ['payment_intent' => $cobro['mp_payment_id']], stripe_t_clave())
+            : mp_tenant_request('POST', '/v1/payments/' . rawurlencode($cobro['mp_payment_id']) . '/refunds', ['amount' => round((float) $cobro['monto'], 2)]);
         db()->prepare('UPDATE cobros SET reembolso_en = NOW(), reembolso_id = ? WHERE id = ?')->execute([(string) ($r['id'] ?? ''), $cobro['id']]);
         if (!empty($cobro['cita_id'])) db()->prepare("UPDATE citas SET pago_estado = 'reembolsado' WHERE id = ?")->execute([$cobro['cita_id']]);
         auditar('cobro_reembolsado', 'cobro', (int) $cobro['id'], $motivo, (int) $cobro['consultorio_id'], ['nombre' => 'Sistema']);

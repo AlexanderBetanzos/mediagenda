@@ -1,6 +1,7 @@
 <?php
 require_once __DIR__ . '/../includes/functions.php';
 require_once __DIR__ . '/../includes/mercadopago.php';
+require_once __DIR__ . '/../includes/cobros.php';
 require_once __DIR__ . '/../includes/whatsapp.php';
 require_role('admin');
 
@@ -114,6 +115,23 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         if (array_diff_key($mpNuevos, ['mp_pago_habilitado' => 1])) {
             auditar('config_mp_editar', 'configuracion', null, 'credenciales de pago en línea');
         }
+    }
+
+    /* Stripe DEL CONSULTORIO: clave vacía = conservar la guardada. */
+    $stNueva = trim((string) ($_POST['stripe_clave'] ?? ''));
+    if (!empty($_POST['stripe_quitar'])) {
+        stripe_t_desconectar();
+        auditar('config_stripe_editar', 'configuracion', null, 'cuenta desconectada');
+    } else {
+        try {
+            if ($stNueva !== '') {
+                stripe_t_conectar($stNueva);
+                auditar('config_stripe_editar', 'configuracion', null, 'clave nueva');
+            }
+        } catch (Throwable $e) {
+            flash(t('No se conectó Stripe:') . ' ' . $e->getMessage(), 'danger');
+        }
+        guardar_cfg(['stripe_pago_habilitado' => !empty($_POST['stripe_pago_habilitado']) ? '1' : '0']);
     }
 
     auditar('config_editar');
@@ -460,7 +478,7 @@ include __DIR__ . '/../includes/header.php';
                     </div>
                     <div class="form-text">
                         <?= et('0 = no se cobra por reservar.') ?>
-                        <?php if (!mp_tenant_habilitado()): ?>
+                        <?php if (!pago_linea_habilitado()): ?>
                             <span class="text-warning"><?= et('Requiere activar el pago en línea (más abajo).') ?></span>
                         <?php else: ?>
                             <?= et('El paciente podrá pagar al agendar.') ?>
@@ -660,17 +678,18 @@ include __DIR__ . '/../includes/header.php';
             <?php if (mp_tenant_habilitado()): ?>
             <div class="alert alert-success mb-0 py-2">
                 <i class="bi bi-check-circle"></i>
-                <?= et('Credenciales listas. El botón de pago para el paciente se conecta en la siguiente entrega.') ?>
+                <?= et('Credenciales listas: tus pacientes ya pueden pagar en línea.') ?>
             </div>
             <?php elseif (cfg('mp_pago_habilitado', '0') === '1'): ?>
             <div class="alert alert-warning mb-0 py-2">
                 <i class="bi bi-exclamation-triangle"></i>
-                <?= et('Activaste el pago en línea pero falta alguna credencial.') ?>
+                <?= mp_tenant_access_token() !== '' && mp_tenant_public_key() !== '' ? et('Mercado Pago no cobra en tu moneda. Usa Stripe para cobrar en línea.') : et('Activaste el pago en línea pero falta alguna credencial.') ?>
             </div>
             <?php endif; ?>
         </div>
     </div>
 
+    <?php include __DIR__ . '/_stripe.php'; ?>
     </div><!-- /.cfg-main -->
     </div><!-- /.cfg-grid -->
 
